@@ -543,3 +543,133 @@ textarea {
   font-size: 14px;
   line-height: 1;
 }
+
+/* Color variants */
+.variant-media {
+  position: relative;
+  touch-action: pan-y;
+}
+
+.variant-media img {
+  transition: opacity 0.15s ease;
+}
+
+.variant-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.variant-nav[hidden] {
+  display: none;
+}
+
+.variant-nav.prev {
+  left: 6px;
+}
+
+.variant-nav.next {
+  right: 6px;
+}
+
+.variant-nav:hover {
+  background: rgba(0, 0, 0, 0.8);
+}
+
+.variant-count {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+  font-size: 12px;
+}
+
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.swatches:empty {
+  display: none;
+}
+
+.swatch {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid #444;
+  cursor: pointer;
+  position: relative;
+}
+
+.swatch.active {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--gold);
+}
+
+.swatch.is-out {
+  opacity: 0.45;
+}
+
+.swatch.is-out::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -2px;
+  bottom: -2px;
+  width: 2px;
+  background: #e63946;
+  transform: translateX(-50%) rotate(45deg);
+}
+
+.swatch--text {
+  width: auto;
+  border-radius: 999px;
+  padding: 0 8px;
+  background: #222;
+  color: var(--text);
+  font-size: 11px;
+}
+
+.swatches--large {
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.swatches--large .swatch {
+  width: 34px;
+  height: 34px;
+}
+
+.swatches--large .swatch--text {
+  width: auto;
+  font-size: 13px;
+  padding: 0 12px;
+}
+
+.variant-label {
+  color: var(--muted);
+  font-size: 13px;
+  margin-bottom: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

@@ -7,53 +7,94 @@ function normalizeCategory(product) {
   return raw || "Other";
 }
 
-function renderProducts(container, products) {
-  container.innerHTML = "";
+function createProductCard(group) {
+  const card = document.createElement("div");
+  card.className = "card";
+  const hasVariants = group.variants.length > 1;
 
-  products.forEach(product => {
-    const card = document.createElement("div");
-    card.className = "card";
-    const stockLabel = product.in_stock ? "In Stock" : "Out of Stock";
-    const stockClass = product.in_stock ? "in" : "out";
+  card.innerHTML = `
+    <div class="variant-media">
+      <img class="zoomable" data-lightbox="true" alt="${group.name}" loading="lazy" decoding="async">
+      ${hasVariants ? `
+        <button type="button" class="variant-nav prev" aria-label="Previous color">&#8249;</button>
+        <button type="button" class="variant-nav next" aria-label="Next color">&#8250;</button>
+        <span class="variant-count"></span>
+      ` : ""}
+    </div>
+    <h3>${group.name}</h3>
+    <div class="swatches"></div>
+    ${hasVariants ? `<div class="variant-label"></div>` : ""}
+    <div class="price"></div>
+    <span class="stock-badge"></span>
+    <div class="card-actions">
+      <a class="btn view-product">View Product</a>
+      <button class="btn secondary add-to-cart"><span class="cart-icon">🛒</span> Add to Cart</button>
+    </div>
+  `;
 
-    card.innerHTML = `
-      <img class="zoomable" data-lightbox="true" data-fullsrc="${getFullImageUrl(product.images[0])}" src="${getThumbnailUrl(product.images[0])}" alt="${product.name}" loading="lazy" decoding="async">
-      <h3>${product.name}</h3>
-      <div class="price">${formatPrice(product.price)}</div>
-      <span class="stock-badge ${stockClass}">${stockLabel}</span>
-      <div class="card-actions">
-        <a class="btn" href="product.html?id=${product.id}">View Product</a>
-        <button class="btn secondary" data-add-to-cart="${product.id}" ${
-          product.in_stock ? "" : "disabled"
-        }><span class="cart-icon">🛒</span> Add to Cart</button>
-      </div>
-    `;
+  const media = card.querySelector(".variant-media");
+  const image = media.querySelector("img");
+  const swatches = card.querySelector(".swatches");
+  const label = card.querySelector(".variant-label");
+  const count = card.querySelector(".variant-count");
+  const price = card.querySelector(".price");
+  const stock = card.querySelector(".stock-badge");
+  const viewLink = card.querySelector(".view-product");
+  const addButton = card.querySelector(".add-to-cart");
+  const addButtonHtml = addButton.innerHTML;
 
-    container.appendChild(card);
-  });
+  let current = defaultVariantIndex(group);
 
-  container.querySelectorAll("[data-add-to-cart]").forEach(button => {
-    button.addEventListener("click", () => {
-      const productId = button.getAttribute("data-add-to-cart");
-      const product = window.PRODUCTS.find(item => String(item.id) === String(productId));
-      if (!product || !product.in_stock) return;
+  const show = index => {
+    const total = group.variants.length;
+    current = (index + total) % total;
+    const variant = group.variants[current];
 
-      addToCart({
-        productId: product.id,
-        name: product.name,
-        price: product.price,
-        color: product.colors?.[0] || "Default",
-        quantity: 1
-      });
+    image.src = getThumbnailUrl(variant.images[0]);
+    image.dataset.fullsrc = getFullImageUrl(variant.images[0]);
+    price.textContent = formatPrice(variant.price);
+    stock.textContent = variant.in_stock ? "In Stock" : "Out of Stock";
+    stock.className = `stock-badge ${variant.in_stock ? "in" : "out"}`;
+    viewLink.href = `product.html?id=${variant.id}`;
+    addButton.disabled = !variant.in_stock;
+    if (label) label.textContent = variantLabel(variant);
+    if (count) count.textContent = `${current + 1} / ${total}`;
+    renderSwatches(swatches, group, current, show);
+  };
 
-      button.textContent = "Added";
-      button.disabled = true;
-      setTimeout(() => {
-        button.textContent = "Add to Cart";
-        button.disabled = false;
-      }, 1200);
+  if (hasVariants) {
+    media.querySelector(".prev").addEventListener("click", () => show(current - 1));
+    media.querySelector(".next").addEventListener("click", () => show(current + 1));
+    attachSwipe(media, () => show(current + 1), () => show(current - 1));
+  }
+
+  addButton.addEventListener("click", () => {
+    const variant = group.variants[current];
+    if (!variant.in_stock) return;
+
+    addToCart({
+      productId: variant.id,
+      name: group.name,
+      price: variant.price,
+      color: variant.color || "Default",
+      quantity: 1
     });
+
+    addButton.textContent = "Added";
+    addButton.disabled = true;
+    setTimeout(() => {
+      addButton.innerHTML = addButtonHtml;
+      addButton.disabled = !group.variants[current].in_stock;
+    }, 1200);
   });
+
+  show(current);
+  return card;
+}
+
+function renderProducts(container, groups) {
+  container.innerHTML = "";
+  groups.forEach(group => container.appendChild(createProductCard(group)));
 }
 
 function buildCategoryTabs(container, categories, onSelect) {
@@ -87,7 +128,7 @@ async function renderCatalog() {
 
   const categories = [
     "All",
-    ...Array.from(new Set(window.PRODUCTS.map(normalizeCategory))).sort()
+    ...Array.from(new Set(window.PRODUCT_GROUPS.map(normalizeCategory))).sort()
   ];
 
   let activeCategory = "All";
@@ -95,10 +136,13 @@ async function renderCatalog() {
 
   const applyFilters = () => {
     const term = searchTerm.toLowerCase();
-    const filtered = window.PRODUCTS.filter(product => {
-      const category = normalizeCategory(product);
+    const filtered = window.PRODUCT_GROUPS.filter(group => {
+      const category = normalizeCategory(group);
       const matchesCategory = activeCategory === "All" || category === activeCategory;
-      const haystack = `${product.name} ${product.category || ""} ${product.description || ""}`.toLowerCase();
+      const variantText = group.variants
+        .map(variant => `${variant.name} ${variant.color} ${variant.description}`)
+        .join(" ");
+      const haystack = `${group.name} ${group.category || ""} ${variantText}`.toLowerCase();
       const matchesSearch = !term || haystack.includes(term);
       return matchesCategory && matchesSearch;
     });

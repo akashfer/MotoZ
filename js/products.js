@@ -1,7 +1,8 @@
 ﻿const SHEET_CSV_URL =
-  "https://docs.google.com/spreadsheets/d/e/2PACX-1vSSz-oWF0jOFFWhMFm5TFmxGdXarww3evJeYjz6oz2ojDRxLCLggivu-bU4xYa5q4YBNEbef1S_png0/pub?gid=0&single=true&output=csv";
+  "https://docs.google.com/spreadsheets/d/e/2PACX-1vSSz-oWF0jOFFWhMFm5TFmxGdXarww3evJeYjz6oz2ojDRxLCLggivu-bU4xYa5q4YBNEbef1S_png0/pub?gid=1474441439&single=true&output=csv";
 
 window.PRODUCTS = [];
+window.PRODUCT_GROUPS = [];
 window.PRODUCTS_READY = null;
 
 function getThumbnailUrl(src) {
@@ -58,14 +59,6 @@ function normalizeProduct(row) {
         .filter(Boolean)
     : [];
 
-  const colorField = row.colors || row.color || "";
-  const colors = colorField
-    ? colorField
-        .split("|")
-        .map((item) => item.trim())
-        .filter(Boolean)
-    : [];
-
   return {
     id: Number(row.id) || row.id,
     name: row.title || row.name || "Unnamed Product",
@@ -74,8 +67,43 @@ function normalizeProduct(row) {
     description: row.description || "",
     in_stock: (row.in_stock || "yes").toLowerCase() === "yes",
     images: images.length ? images : ["logo.png"],
-    colors,
+    group: (row.group || "").trim(),
+    color: (row.color || "").trim(),
   };
+}
+
+// Rows sharing the same "group" value become one item whose variants are the
+// individual colors. Rows without a group stay as single-variant items.
+function buildProductGroups(products) {
+  const groups = [];
+  const byKey = new Map();
+
+  products.forEach((product, index) => {
+    const key = product.group ? product.group.toLowerCase() : `row:${index}`;
+    let group = byKey.get(key);
+    if (!group) {
+      group = {
+        name: product.group || product.name,
+        category: product.category,
+        variants: [],
+      };
+      byKey.set(key, group);
+      groups.push(group);
+    }
+    group.variants.push(product);
+  });
+
+  return groups;
+}
+
+function findGroupByProductId(productId) {
+  for (const group of window.PRODUCT_GROUPS) {
+    const index = group.variants.findIndex(
+      (variant) => String(variant.id) === String(productId)
+    );
+    if (index !== -1) return { group, index };
+  }
+  return null;
 }
 
 async function loadProducts() {
@@ -88,6 +116,7 @@ async function loadProducts() {
     console.error("CSV load error:", err);
     window.PRODUCTS = [];
   }
+  window.PRODUCT_GROUPS = buildProductGroups(window.PRODUCTS);
 }
 
 window.PRODUCTS_READY = loadProducts();

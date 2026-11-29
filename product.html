@@ -21,7 +21,11 @@
   <main class="page" id="productView">
     <div class="product-layout">
       <section class="gallery">
-        <img id="mainImage" class="main-image" src="" alt="Product image">
+        <div class="variant-media" id="mainMedia">
+          <img id="mainImage" class="main-image" src="" alt="Product image">
+          <button type="button" class="variant-nav prev" id="prevVariant" aria-label="Previous color">&#8249;</button>
+          <button type="button" class="variant-nav next" id="nextVariant" aria-label="Next color">&#8250;</button>
+        </div>
         <div id="thumbContainer" class="thumbs"></div>
       </section>
 
@@ -29,9 +33,9 @@
         <h2 id="productName"></h2>
         <div class="price" id="productPrice"></div>
 
-        <div class="form-row">
-          <label for="colorSelect">Select Color</label>
-          <select id="colorSelect"></select>
+        <div class="form-row" id="colorRow">
+          <label>Color: <strong id="colorName"></strong></label>
+          <div class="swatches swatches--large" id="colorSwatches"></div>
         </div>
 
         <div class="form-row">
@@ -46,6 +50,7 @@
 
   <script src="js/products.js"></script>
   <script src="js/cart.js"></script>
+  <script src="js/variants.js"></script>
   <script src="js/gallery.js"></script>
   <script src="js/product.js"></script>
   <script src="js/lightbox.js"></script>
