@@ -1,4 +1,3 @@
-const WHATSAPP_PHONES = ["94764474693", "94751501176"];
 const DELIVERY_CHARGE = 450;
 
 function buildWhatsappMessage(cart, customer) {
@@ -29,7 +28,7 @@ function buildWhatsappMessage(cart, customer) {
 function sendOrderToWhatsapp() {
   const cart = getCart();
   if (cart.length === 0) {
-    alert("Your cart is empty.");
+    showToast("Your cart is empty.", "error");
     return;
   }
 
@@ -41,24 +40,14 @@ function sendOrderToWhatsapp() {
   };
 
   if (!customer.name || !customer.phone || !customer.city || !customer.address) {
-    alert("Please fill in name, phone number, nearest city, and address.");
+    showToast("Please fill in name, phone number, nearest city and address.", "error");
     return;
   }
 
   const message = buildWhatsappMessage(cart, customer);
-  const nextIndex = getNextWhatsappIndex();
-  const phone = WHATSAPP_PHONES[nextIndex];
+  const phone = getNextWhatsappPhone();
   const url = `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
   window.open(url, "_blank");
-}
-
-function getNextWhatsappIndex() {
-  const key = "whatsapp_order_index";
-  const current = Number.parseInt(localStorage.getItem(key) || "0", 10);
-  const safeCurrent = Number.isFinite(current) ? current : 0;
-  const next = (safeCurrent + 1) % WHATSAPP_PHONES.length;
-  localStorage.setItem(key, String(next));
-  return safeCurrent % WHATSAPP_PHONES.length;
 }
 
 function setupWhatsappButton() {

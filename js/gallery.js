@@ -1,9 +1,8 @@
 function setMainImage(src) {
   const mainImage = document.getElementById("mainImage");
   if (mainImage) {
-    mainImage.src = getFullImageUrl(src);
+    setProductImage(mainImage, src, "full");
     mainImage.dataset.lightbox = "true";
-    mainImage.dataset.fullsrc = getFullImageUrl(src);
     mainImage.classList.add("zoomable");
   }
 }
@@ -13,14 +12,13 @@ function renderGallery(images) {
   if (!thumbs) return;
 
   thumbs.innerHTML = "";
+  if (images.length < 2) return;
+
   images.forEach((src, index) => {
     const img = document.createElement("img");
-    img.src = getThumbnailUrl(src);
+    setProductImage(img, src, "thumb");
     img.className = `thumb${index === 0 ? " active" : ""}`;
     img.alt = "thumbnail";
-    img.dataset.lightbox = "true";
-    img.dataset.fullsrc = getFullImageUrl(src);
-    img.classList.add("zoomable");
     img.loading = "lazy";
     img.decoding = "async";
 

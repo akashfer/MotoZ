@@ -1,79 +1,121 @@
-﻿<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cart | MotoZ</title>
-  <link rel="stylesheet" href="css/style.css" />
-</head>
-<body>
-  <header class="site-header">
-          <a class="brand" href="index.html">
-        <img src="logo.png" class="logo" alt="MotoZ Logo" loading="eager" decoding="async" />
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cart | MotoZ</title>
+    <meta name="description" content="MotoZ - dirt bike parts and accessories in Sri Lanka. Handguards, brake hoses, fork protectors and more. Pick your color and order on WhatsApp with island-wide delivery." />
+    <meta name="theme-color" content="#0b0b0c" />
+    <link rel="icon" type="image/png" href="logo.png" />
+    <link rel="apple-touch-icon" href="logo.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="MotoZ" />
+    <meta property="og:title" content="MotoZ - Dirt Bike Parts &amp; Accessories" />
+    <meta property="og:description" content="MotoZ - dirt bike parts and accessories in Sri Lanka. Handguards, brake hoses, fork protectors and more. Pick your color and order on WhatsApp with island-wide delivery." />
+    <meta property="og:image" content="https://motoz.store/images/og-image.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:url" content="https://motoz.store/" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="index.html">
+        <img src="logo.png" class="logo" alt="MotoZ Logo" width="200" height="200" loading="eager" decoding="async" />
         <span class="site-title">MotoZ</span>
       </a>
-    <nav class="nav-links">
-      <a href="index.html">Home</a>
-      <a href="cart.html" class="cart-link"><span class="cart-icon">🛒</span> Cart <span class="cart-count" id="cartCount">0</span></a>
-    </nav>
-  </header>
+      <nav class="nav-links">
+        <a href="index.html#shop">Shop</a>
+        <a href="https://wa.me/94764474693" target="_blank" rel="noopener" data-whatsapp>Contact</a>
+        <a href="cart.html" class="cart-link"><span class="cart-icon">🛒</span> Cart <span class="cart-count" id="cartCount">0</span></a>
+      </nav>
+    </header>
 
-  <main class="page">
-    <h2>Your Cart</h2>
+    <main class="page">
+      <h1 class="page-title">Your Cart</h1>
 
-    <div id="emptyState" class="empty-state" style="display:none;">
-      Your cart is empty.
-    </div>
-
-    <div style="overflow-x:auto;">
-      <table class="cart-table">
-        <thead>
-          <tr>
-            <th>Product</th>
-            <th>Color</th>
-            <th>Qty</th>
-            <th>Price</th>
-            <th>Total</th>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody id="cartBody"></tbody>
-      </table>
-    </div>
-
-    <div id="cartSummary" class="cart-summary"></div>
-
-    <div class="cart-summary" style="margin-top: 16px;">
-      <h3>Customer Details</h3>
-      <div class="form-row">
-        <label for="customerName">Name</label>
-        <input type="text" id="customerName" placeholder="Your name">
+      <div id="emptyState" class="empty-state" style="display:none;">
+        <p>Your cart is empty.</p>
+        <a class="btn" href="index.html#shop">Browse Products</a>
       </div>
-      <div class="form-row">
-        <label for="customerPhone">Phone Number</label>
-        <input type="text" id="customerPhone" placeholder="07X XXX XXXX">
-      </div>
-      <div class="form-row">
-        <label for="customerCity">Nearest City</label>
-        <input type="text" id="customerCity" placeholder="Colombo">
-      </div>
-      <div class="form-row">
-        <label for="customerAddress">Address</label>
-        <textarea id="customerAddress" rows="3" placeholder="Full delivery address"></textarea>
-      </div>
-    </div>
 
-    <div style="margin-top:16px; max-width: 320px;">
-      <button class="btn whatsapp" id="sendWhatsapp">Send Order via WhatsApp</button>
-    </div>
-  </main>
+      <div class="cart-layout">
+        <div class="cart-list" id="cartList"></div>
 
-  <script src="js/cart.js"></script>
-  <script src="js/cartPage.js"></script>
-  <script src="js/whatsappOrder.js"></script>
-  <script src="js/lightbox.js"></script>
-</body>
+        <aside class="checkout" id="checkoutSection">
+          <div class="cart-summary" id="cartSummary"></div>
+
+          <div class="cart-summary">
+            <h3>Delivery Details</h3>
+            <div class="form-row">
+              <label for="customerName">Name</label>
+              <input type="text" id="customerName" placeholder="Your name" autocomplete="name">
+            </div>
+            <div class="form-row">
+              <label for="customerPhone">Phone Number</label>
+              <input type="tel" id="customerPhone" placeholder="07X XXX XXXX" autocomplete="tel">
+            </div>
+            <div class="form-row">
+              <label for="customerCity">Nearest City</label>
+              <input type="text" id="customerCity" placeholder="Colombo" autocomplete="address-level2">
+            </div>
+            <div class="form-row">
+              <label for="customerAddress">Address</label>
+              <textarea id="customerAddress" rows="3" placeholder="Full delivery address" autocomplete="street-address"></textarea>
+            </div>
+            <button class="btn whatsapp btn--large" id="sendWhatsapp">Send Order via WhatsApp</button>
+            <p class="checkout-note">Your order goes to one of our team numbers: <a href="tel:+94764474693">076 447 4693</a> or <a href="tel:+94751501176">075 150 1176</a>. You can call either number with questions.</p>
+          </div>
+        </aside>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-section">
+        <h3>MotoZ</h3>
+        <p>Dirt bike parts &amp; accessories</p>
+        <p>Colombo, Sri Lanka</p>
+        <div class="footer-phone">
+          <a class="inline-link" href="tel:+94764474693">+94 76 447 4693</a>
+          <a class="pill pill--wa" href="https://wa.me/94764474693" target="_blank" rel="noopener">WhatsApp</a>
+        </div>
+        <div class="footer-phone">
+          <a class="inline-link" href="tel:+94751501176">+94 75 150 1176</a>
+          <a class="pill pill--wa" href="https://wa.me/94751501176" target="_blank" rel="noopener">WhatsApp</a>
+        </div>
+      </div>
+
+      <div class="footer-section">
+        <h4>Quick Links</h4>
+        <a href="index.html">Home</a>
+        <a href="index.html#shop">Shop</a>
+        <a href="cart.html">Cart</a>
+        <a href="https://wa.me/94764474693" target="_blank" rel="noopener" data-whatsapp>Contact</a>
+      </div>
+
+      <div class="footer-section">
+        <h4>Follow Us</h4>
+        <a href="https://www.facebook.com/share/17GXfVx95m/" target="_blank" rel="noopener">Facebook</a>
+        <a href="https://www.tiktok.com/@motoz070?_r=1&_t=ZS-94UBdsVhnTp" target="_blank" rel="noopener">TikTok</a>
+      </div>
+
+      <div class="footer-section footer-banner">
+        <img src="images/opt/Banner.jpg.webp" data-fallback="images/Banner.jpg" alt="MotoZ Banner" loading="lazy" decoding="async" />
+      </div>
+    </footer>
+
+    <div class="footer-bottom">&copy; 2025 MotoZ - All Rights Reserved.</div>
+
+
+    <script src="js/products.js"></script>
+    <script src="js/cart.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/cartPage.js"></script>
+    <script src="js/whatsappOrder.js"></script>
+    <script src="js/lightbox.js"></script>
+  </body>
 </html>
-
-
-

@@ -16,7 +16,7 @@ async function renderProduct() {
 
   if (!match) {
     document.getElementById("productView").innerHTML =
-      "<div class=\"empty-state\">Product not found.</div>";
+      "<div class=\"empty-state\"><p>Product not found.</p><a class=\"btn\" href=\"index.html#shop\">Browse Products</a></div>";
     return;
   }
 
@@ -32,6 +32,12 @@ async function renderProduct() {
   const media = document.getElementById("mainMedia");
 
   document.getElementById("productName").textContent = group.name;
+  document.getElementById("productCategory").textContent = group.category || "";
+
+  const breadcrumb = document.getElementById("breadcrumb");
+  const crumb = document.createElement("span");
+  crumb.textContent = group.name;
+  breadcrumb.appendChild(crumb);
   document.getElementById("prevVariant").hidden = !hasVariants;
   document.getElementById("nextVariant").hidden = !hasVariants;
   colorRow.style.display = hasVariants || group.variants[0].color ? "" : "none";
@@ -45,6 +51,10 @@ async function renderProduct() {
     document.title = `${group.name}${variant.color ? ` - ${variant.color}` : ""} | MotoZ`;
     colorName.textContent = variant.color || "";
     renderSwatches(swatches, group, current, show);
+
+    const stock = document.getElementById("productStock");
+    stock.textContent = variant.in_stock ? "In Stock" : "Out of Stock";
+    stock.className = `stock-badge ${variant.in_stock ? "in" : "out"}`;
 
     addButton.disabled = !variant.in_stock;
     if (variant.in_stock) addButton.innerHTML = addButtonHtml;
@@ -68,7 +78,7 @@ async function renderProduct() {
     const quantity = Number(document.getElementById("quantityInput").value);
 
     if (Number.isNaN(quantity) || quantity <= 0) {
-      alert("Please enter a valid quantity.");
+      showToast("Please enter a valid quantity.", "error");
       return;
     }
 
@@ -77,10 +87,11 @@ async function renderProduct() {
       name: group.name,
       price: variant.price,
       color: variant.color || "Default",
-      quantity
+      quantity,
+      image: variant.images[0]
     });
 
-    alert("Added to cart.");
+    showToast(`${quantity} × ${group.name}${variant.color ? ` (${variant.color})` : ""} added to cart`);
   });
 
   show(current);

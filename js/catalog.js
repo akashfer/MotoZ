@@ -14,7 +14,7 @@ function createProductCard(group) {
 
   card.innerHTML = `
     <div class="variant-media">
-      <img class="zoomable" data-lightbox="true" alt="${group.name}" loading="lazy" decoding="async">
+      <img class="zoomable" data-lightbox="true" alt="${group.name}" loading="lazy" decoding="async" width="520" height="520">
       ${hasVariants ? `
         <button type="button" class="variant-nav prev" aria-label="Previous color">&#8249;</button>
         <button type="button" class="variant-nav next" aria-label="Next color">&#8250;</button>
@@ -50,8 +50,7 @@ function createProductCard(group) {
     current = (index + total) % total;
     const variant = group.variants[current];
 
-    image.src = getThumbnailUrl(variant.images[0]);
-    image.dataset.fullsrc = getFullImageUrl(variant.images[0]);
+    setProductImage(image, variant.images[0], "thumb");
     price.textContent = formatPrice(variant.price);
     stock.textContent = variant.in_stock ? "In Stock" : "Out of Stock";
     stock.className = `stock-badge ${variant.in_stock ? "in" : "out"}`;
@@ -77,10 +76,12 @@ function createProductCard(group) {
       name: group.name,
       price: variant.price,
       color: variant.color || "Default",
-      quantity: 1
+      quantity: 1,
+      image: variant.images[0]
     });
+    showToast(`${group.name}${variant.color ? ` (${variant.color})` : ""} added to cart`);
 
-    addButton.textContent = "Added";
+    addButton.textContent = "Added ✓";
     addButton.disabled = true;
     setTimeout(() => {
       addButton.innerHTML = addButtonHtml;
@@ -94,6 +95,10 @@ function createProductCard(group) {
 
 function renderProducts(container, groups) {
   container.innerHTML = "";
+  if (!groups.length) {
+    container.innerHTML = `<div class="empty-state products__empty">No products match your search.</div>`;
+    return;
+  }
   groups.forEach(group => container.appendChild(createProductCard(group)));
 }
 
@@ -148,6 +153,8 @@ async function renderCatalog() {
     });
 
     renderProducts(container, filtered);
+    const count = document.getElementById("productCount");
+    if (count) count.textContent = `${filtered.length} item${filtered.length === 1 ? "" : "s"}`;
     if (tabsContainer) {
       setActiveTab(tabsContainer, activeCategory);
     }

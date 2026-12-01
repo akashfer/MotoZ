@@ -17,11 +17,12 @@ function ensureLightbox() {
   return overlay;
 }
 
-function openLightbox(src) {
+function openLightbox(src, fallback) {
   const overlay = ensureLightbox();
   const img = document.getElementById("imageLightboxImg");
   if (!img) return;
 
+  img.dataset.fallback = fallback || "";
   img.src = src;
   overlay.classList.add("is-open");
   document.body.classList.add("lightbox-open");
@@ -45,7 +46,7 @@ document.addEventListener("click", (event) => {
     const src = target.dataset.fullsrc || target.src;
     if (src) {
       event.preventDefault();
-      openLightbox(src);
+      openLightbox(src, target.dataset.fullfallback);
     }
   }
 });

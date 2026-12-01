@@ -1,85 +1,180 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>MotoZ</title>
+    <title>MotoZ | Dirt Bike Parts & Accessories in Sri Lanka</title>
+    <meta name="description" content="MotoZ - dirt bike parts and accessories in Sri Lanka. Handguards, brake hoses, fork protectors and more. Pick your color and order on WhatsApp with island-wide delivery." />
+    <meta name="theme-color" content="#0b0b0c" />
+    <link rel="icon" type="image/png" href="logo.png" />
+    <link rel="apple-touch-icon" href="logo.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="MotoZ" />
+    <meta property="og:title" content="MotoZ - Dirt Bike Parts &amp; Accessories" />
+    <meta property="og:description" content="MotoZ - dirt bike parts and accessories in Sri Lanka. Handguards, brake hoses, fork protectors and more. Pick your color and order on WhatsApp with island-wide delivery." />
+    <meta property="og:image" content="https://motoz.store/images/og-image.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:url" content="https://motoz.store/" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="css/style.css" />
+    <link rel="preload" as="image" href="logo.png" />
   </head>
   <body>
     <header class="site-header">
-            <a class="brand" href="index.html">
-        <img src="logo.png" class="logo" alt="MotoZ Logo" loading="eager" decoding="async" />
+      <a class="brand" href="index.html">
+        <img src="logo.png" class="logo" alt="MotoZ Logo" width="200" height="200" loading="eager" decoding="async" />
         <span class="site-title">MotoZ</span>
       </a>
       <nav class="nav-links">
-        <a href="index.html">Home</a>
+        <a href="index.html#shop">Shop</a>
+        <a href="https://wa.me/94764474693" target="_blank" rel="noopener" data-whatsapp>Contact</a>
         <a href="cart.html" class="cart-link"><span class="cart-icon">🛒</span> Cart <span class="cart-count" id="cartCount">0</span></a>
-        <a href="https://wa.me/94764474693" target="_blank">Contact</a>
       </nav>
     </header>
 
-    <section class="home-banner">
-      <img src="images/Main.jpg" alt="MotoZ Banner" loading="eager" fetchpriority="high" decoding="async" />
+    <section class="hero">
+      <div class="hero__content">
+        <span class="hero__eyebrow">MotoZ &middot; Colombo, Sri Lanka</span>
+        <h1 class="hero__title">Premium Dirt Bike <span>Parts &amp; Accessories</span></h1>
+        <p class="hero__text">
+          Handguards, brake hoses, fork protectors and more. Pick your color,
+          add to cart and confirm your order in minutes on WhatsApp.
+        </p>
+        <div class="hero__actions">
+          <a class="btn hero__cta" href="#shop">Shop Now</a>
+          <a class="btn btn--ghost" href="https://wa.me/94764474693" target="_blank" rel="noopener" data-whatsapp>Order on WhatsApp</a>
+        </div>
+        <div class="hero__stats" id="heroStats"></div>
+      </div>
+
+      <div class="hero__showcase" id="heroShowcase">
+        <div class="hero__stage" id="heroStage">
+          <div class="skeleton hero__placeholder"></div>
+        </div>
+        <div class="hero__dots" id="heroDots"></div>
+      </div>
     </section>
 
-    <main class="page">
-      <h2>Featured Products</h2>
+    <section class="trust-strip">
+      <div class="trust-item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h11v9H3zM14 9h4l3 3v3h-7z"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg><div><strong>Island-wide Delivery</strong><span>Flat 450 LKR delivery charge</span></div></div>
+      <div class="trust-item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 10h8M8 13h5"/></svg><div><strong>Easy WhatsApp Ordering</strong><span>No account needed</span></div></div>
+      <div class="trust-item"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="8" cy="10" r="1.3"/><circle cx="12" cy="7.5" r="1.3"/><circle cx="16" cy="10" r="1.3"/><path d="M12 21c-1.5 0-2-1-2-2s1-2 2.5-2H15"/></svg><div><strong>Choose Your Color</strong><span>Most items in several colors</span></div></div>
+      <div class="trust-item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><div><strong>Call or WhatsApp</strong><span><a href="tel:+94764474693">076 447 4693</a> &middot; <a href="tel:+94751501176">075 150 1176</a></span></div></div>
+    </section>
+
+    <main class="page" id="shop">
+      <div class="section-heading">
+        <h2>Shop All Products</h2>
+        <span class="section-heading__count" id="productCount"></span>
+      </div>
       <div class="catalog-controls">
         <div class="search-bar">
-          <input type="text" id="searchInput" placeholder="Search products..." />
+          <input type="search" id="searchInput" placeholder="Search handguards, brake hoses, colors..." aria-label="Search products" />
         </div>
         <div class="category-tabs" id="categoryTabs"></div>
       </div>
-      <div class="products" id="productContainer"></div>
+      <div class="products" id="productContainer">
+          <div class="card card--skeleton" aria-hidden="true">
+            <div class="skeleton skeleton--image"></div>
+            <div class="skeleton skeleton--line"></div>
+            <div class="skeleton skeleton--line skeleton--short"></div>
+            <div class="skeleton skeleton--button"></div>
+          </div>
+          <div class="card card--skeleton" aria-hidden="true">
+            <div class="skeleton skeleton--image"></div>
+            <div class="skeleton skeleton--line"></div>
+            <div class="skeleton skeleton--line skeleton--short"></div>
+            <div class="skeleton skeleton--button"></div>
+          </div>
+          <div class="card card--skeleton" aria-hidden="true">
+            <div class="skeleton skeleton--image"></div>
+            <div class="skeleton skeleton--line"></div>
+            <div class="skeleton skeleton--line skeleton--short"></div>
+            <div class="skeleton skeleton--button"></div>
+          </div>
+          <div class="card card--skeleton" aria-hidden="true">
+            <div class="skeleton skeleton--image"></div>
+            <div class="skeleton skeleton--line"></div>
+            <div class="skeleton skeleton--line skeleton--short"></div>
+            <div class="skeleton skeleton--button"></div>
+          </div>
+          <div class="card card--skeleton" aria-hidden="true">
+            <div class="skeleton skeleton--image"></div>
+            <div class="skeleton skeleton--line"></div>
+            <div class="skeleton skeleton--line skeleton--short"></div>
+            <div class="skeleton skeleton--button"></div>
+          </div>
+          <div class="card card--skeleton" aria-hidden="true">
+            <div class="skeleton skeleton--image"></div>
+            <div class="skeleton skeleton--line"></div>
+            <div class="skeleton skeleton--line skeleton--short"></div>
+            <div class="skeleton skeleton--button"></div>
+          </div>
+          <div class="card card--skeleton" aria-hidden="true">
+            <div class="skeleton skeleton--image"></div>
+            <div class="skeleton skeleton--line"></div>
+            <div class="skeleton skeleton--line skeleton--short"></div>
+            <div class="skeleton skeleton--button"></div>
+          </div>
+          <div class="card card--skeleton" aria-hidden="true">
+            <div class="skeleton skeleton--image"></div>
+            <div class="skeleton skeleton--line"></div>
+            <div class="skeleton skeleton--line skeleton--short"></div>
+            <div class="skeleton skeleton--button"></div>
+          </div>
+      </div>
     </main>
 
     <footer class="footer">
       <div class="footer-section">
         <h3>MotoZ</h3>
+        <p>Dirt bike parts &amp; accessories</p>
         <p>Colombo, Sri Lanka</p>
-        <p>Phone: +94 76 447 4693</p>
-        <p>Phone: +94 75 150 1176</p>
+        <div class="footer-phone">
+          <a class="inline-link" href="tel:+94764474693">+94 76 447 4693</a>
+          <a class="pill pill--wa" href="https://wa.me/94764474693" target="_blank" rel="noopener">WhatsApp</a>
+        </div>
+        <div class="footer-phone">
+          <a class="inline-link" href="tel:+94751501176">+94 75 150 1176</a>
+          <a class="pill pill--wa" href="https://wa.me/94751501176" target="_blank" rel="noopener">WhatsApp</a>
+        </div>
       </div>
 
       <div class="footer-section">
         <h4>Quick Links</h4>
         <a href="index.html">Home</a>
-        <a href="cart.html" class="cart-link"><span class="cart-icon">🛒</span> Cart <span class="cart-count" id="cartCount">0</span></a>
-        <a href="https://wa.me/94764474693" target="_blank">Contact</a>
+        <a href="index.html#shop">Shop</a>
+        <a href="cart.html">Cart</a>
+        <a href="https://wa.me/94764474693" target="_blank" rel="noopener" data-whatsapp>Contact</a>
       </div>
 
       <div class="footer-section">
         <h4>Follow Us</h4>
-        <a href="https://www.facebook.com/share/17GXfVx95m/" target="_blank"
-          >Facebook</a
-        >
-        <a
-          href="https://www.tiktok.com/@motoz070?_r=1&_t=ZS-94UBdsVhnTp"
-          target="_blank"
-          >TikTok</a
-        >
+        <a href="https://www.facebook.com/share/17GXfVx95m/" target="_blank" rel="noopener">Facebook</a>
+        <a href="https://www.tiktok.com/@motoz070?_r=1&_t=ZS-94UBdsVhnTp" target="_blank" rel="noopener">TikTok</a>
       </div>
 
       <div class="footer-section footer-banner">
-        <img src="images/Banner.jpg" alt="MotoZ Banner" loading="lazy" decoding="async" />
+        <img src="images/opt/Banner.jpg.webp" data-fallback="images/Banner.jpg" alt="MotoZ Banner" loading="lazy" decoding="async" />
       </div>
     </footer>
 
-    <div class="footer-bottom">(c) 2025 MotoZ - All Rights Reserved.</div>
+    <div class="footer-bottom">&copy; 2025 MotoZ - All Rights Reserved.</div>
+
+    <a class="wa-float" href="https://wa.me/94764474693" target="_blank" rel="noopener" data-whatsapp aria-label="Chat with MotoZ on WhatsApp">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M16.04 3C9.4 3 4 8.36 4 14.96c0 2.33.67 4.5 1.84 6.35L4 29l7.9-1.8a12.1 12.1 0 0 0 4.14.73C22.68 27.93 28 22.57 28 15.97 28 9.36 22.68 3 16.04 3Zm0 22.7c-1.33 0-2.62-.26-3.82-.76l-.27-.11-4.69 1.07 1.1-4.5-.18-.29a9.8 9.8 0 0 1-1.53-5.15c0-5.4 4.43-9.8 9.4-9.8 5.4 0 9.72 4.4 9.72 9.81 0 5.4-4.33 9.73-9.73 9.73Zm5.35-7.3c-.29-.15-1.73-.85-2-.95-.27-.1-.46-.15-.66.15-.2.29-.76.94-.93 1.13-.17.2-.34.22-.63.07-.29-.15-1.24-.45-2.36-1.45-.87-.78-1.46-1.73-1.63-2.02-.17-.3-.02-.45.13-.6.13-.13.29-.34.44-.51.15-.17.2-.3.29-.49.1-.2.05-.37-.02-.51-.07-.15-.66-1.58-.9-2.17-.24-.57-.48-.49-.66-.5h-.56c-.2 0-.51.07-.78.37-.27.29-1.02 1-1.02 2.43 0 1.43 1.05 2.82 1.2 3.01.15.2 2.06 3.14 4.99 4.4.7.3 1.24.48 1.66.61.7.22 1.34.19 1.84.12.56-.08 1.73-.7 1.97-1.39.24-.68.24-1.27.17-1.39-.07-.12-.27-.2-.56-.34Z"/></svg>
+    </a>
 
     <script src="js/products.js"></script>
     <script src="js/cart.js"></script>
+    <script src="js/ui.js"></script>
     <script src="js/variants.js"></script>
+    <script src="js/hero.js"></script>
     <script src="js/catalog.js"></script>
     <script src="js/lightbox.js"></script>
   </body>
 </html>
-
-
-
-
-
-
-
-

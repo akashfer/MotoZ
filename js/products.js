@@ -5,6 +5,25 @@ window.PRODUCTS = [];
 window.PRODUCT_GROUPS = [];
 window.PRODUCTS_READY = null;
 
+// Sheet paths look like "images\foo bar.jpg"; normalise to "images/foo bar.jpg".
+function getOriginalUrl(src) {
+  if (!src) return src;
+  return src.trim().replace(/\\/g, "/").replace(/^\.\//, "");
+}
+
+// Local photos have compressed WebP copies in images/opt (full) and
+// images/opt/thumb (cards), named "<original file name>.webp". Photos added
+// later without a copy fall back to the original via data-fallback (see the
+// error listener below).
+function getOptimizedUrl(src, size) {
+  const original = getOriginalUrl(src);
+  const match = original && original.match(/^images\/([^/]+\.(?:jpe?g|png))$/i);
+  if (!match) return original;
+  return size === "thumb"
+    ? `images/opt/thumb/${match[1]}.webp`
+    : `images/opt/${match[1]}.webp`;
+}
+
 function getThumbnailUrl(src) {
   if (!src) return src;
 
@@ -13,7 +32,7 @@ function getThumbnailUrl(src) {
     return `https://drive.google.com/thumbnail?id=${driveMatch[1]}&sz=w400`;
   }
 
-  return src;
+  return getOptimizedUrl(src, "thumb");
 }
 
 function getFullImageUrl(src) {
@@ -24,8 +43,30 @@ function getFullImageUrl(src) {
     return `https://drive.google.com/uc?export=view&id=${driveMatch[1]}`;
   }
 
-  return src;
+  return getOptimizedUrl(src, "full");
 }
+
+// Points an <img> at the optimized photo, remembering the original for
+// fallback and the full-size version for the lightbox.
+function setProductImage(img, src, size = "thumb") {
+  img.classList.add("is-loading");
+  img.dataset.fallback = getOriginalUrl(src);
+  img.dataset.fullsrc = getFullImageUrl(src);
+  img.dataset.fullfallback = getOriginalUrl(src);
+  img.src = size === "thumb" ? getThumbnailUrl(src) : getFullImageUrl(src);
+}
+
+document.addEventListener("load", event => {
+  if (event.target.tagName === "IMG") event.target.classList.remove("is-loading");
+}, true);
+
+document.addEventListener("error", event => {
+  const img = event.target;
+  if (img.tagName !== "IMG" || !img.dataset.fallback) return;
+  const fallback = new URL(img.dataset.fallback, location.href).href;
+  if (img.src !== fallback) img.src = img.dataset.fallback;
+  else img.classList.remove("is-loading");
+}, true);
 
 function parseCSV(csv) {
   const lines = csv.trim().split(/\r?\n/);
