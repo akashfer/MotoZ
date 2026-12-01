@@ -1,4 +1,4 @@
-function formatPrice(value) {
+﻿function formatPrice(value) {
   return `${value.toLocaleString("en-LK")} LKR`;
 }
 
@@ -46,7 +46,7 @@ function renderCartPage() {
       <div class="cart-item__info">
         <div class="cart-item__name">${escapeHtml(item.name)}</div>
         ${showColor ? `<div class="cart-item__color">Color: ${escapeHtml(item.color)}</div>` : ""}
-        <div class="cart-item__price">${formatPrice(item.price)} each</div>
+        <div class="cart-item__price">${formatPrice(item.price)} each${item.oldPrice > item.price ? ` <s>${formatPrice(item.oldPrice)}</s>` : ""}</div>
       </div>
       <div class="qty-stepper">
         <button type="button" data-step="-1" aria-label="Decrease quantity">−</button>
@@ -76,9 +76,14 @@ function renderCartPage() {
 
   const totals = cartTotals(cart);
   const deliveryCharge = 450;
+  const savings = cart.reduce(
+    (sum, item) => sum + (item.oldPrice > item.price ? (item.oldPrice - item.price) * item.quantity : 0),
+    0
+  );
   summary.innerHTML = `
     <div class="summary-row"><span>Items</span><span>${totals.totalItems}</span></div>
     <div class="summary-row"><span>Subtotal</span><span>${formatPrice(totals.totalPrice)}</span></div>
+    ${savings ? `<div class="summary-row summary-row--savings"><span>You save</span><span>${formatPrice(savings)}</span></div>` : ""}
     <div class="summary-row"><span>Delivery</span><span>${formatPrice(deliveryCharge)}</span></div>
     <div class="summary-row summary-row--total"><span>Grand Total</span><span>${formatPrice(totals.totalPrice + deliveryCharge)}</span></div>
   `;

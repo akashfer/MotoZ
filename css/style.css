@@ -1711,3 +1711,167 @@ body.lightbox-open {
   font-size: 13px;
   text-align: center;
 }
+
+/* ---------- Sale prices ---------- */
+
+.price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+}
+
+.price-old {
+  color: #8b8b94;
+  font-size: 0.78em;
+  font-weight: 500;
+}
+
+.sale-badge {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  box-shadow: 0 4px 12px rgba(230, 0, 35, 0.4);
+}
+
+.sale-badge[hidden] {
+  display: none;
+}
+
+.sale-badge--large {
+  top: 14px;
+  left: 14px;
+  padding: 6px 14px;
+  font-size: 15px;
+}
+
+.hero-slide__price .price-old {
+  color: #5c4a14;
+}
+
+.category-tabs .tab--sale {
+  border-color: rgba(230, 0, 35, 0.5);
+  color: #ff6b7f;
+}
+
+.cart-item__price s {
+  margin-left: 4px;
+  color: #71717a;
+}
+
+.summary-row--savings {
+  color: #3ddc7a;
+}
+
+/* ---------- Bike fitment ---------- */
+
+.catalog-filters {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px;
+}
+
+.bike-filter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 6px 0 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: #0e0e10;
+}
+
+.bike-filter[hidden] {
+  display: none;
+}
+
+.bike-filter span {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.bike-filter select {
+  width: auto;
+  min-width: 160px;
+  padding: 11px 8px;
+  border: none;
+  background: transparent;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.bike-filter select:focus {
+  box-shadow: none;
+}
+
+.bike-filter:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(230, 0, 35, 0.18);
+}
+
+.bike-filter option {
+  background: #141416;
+}
+
+.card-fits {
+  margin: -2px 0 8px;
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fits-row {
+  margin: 18px 0 4px;
+}
+
+.fits-row[hidden] {
+  display: none;
+}
+
+.fits-row__label {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.fits-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.fit-chip {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--panel-2);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.fit-chip--universal {
+  border-color: rgba(37, 211, 102, 0.4);
+  background: rgba(37, 211, 102, 0.1);
+  color: #3ddc7a;
+}
+
+@media (max-width: 700px) {
+  .catalog-filters {
+    grid-template-columns: 1fr;
+  }
+
+  .bike-filter select {
+    flex: 1;
+  }
+}

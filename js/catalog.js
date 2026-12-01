@@ -20,8 +20,10 @@ function createProductCard(group) {
         <button type="button" class="variant-nav next" aria-label="Next color">&#8250;</button>
         <span class="variant-count"></span>
       ` : ""}
+      <span class="sale-badge" hidden></span>
     </div>
     <h3>${group.name}</h3>
+    ${group.fits.length ? `<div class="card-fits" title="Fits: ${group.fits.join(", ")}">Fits: ${fitsSummary(group.fits)}</div>` : ""}
     <div class="swatches"></div>
     ${hasVariants ? `<div class="variant-label"></div>` : ""}
     <div class="price"></div>
@@ -38,6 +40,7 @@ function createProductCard(group) {
   const label = card.querySelector(".variant-label");
   const count = card.querySelector(".variant-count");
   const price = card.querySelector(".price");
+  const saleBadge = card.querySelector(".sale-badge");
   const stock = card.querySelector(".stock-badge");
   const viewLink = card.querySelector(".view-product");
   const addButton = card.querySelector(".add-to-cart");
@@ -51,7 +54,8 @@ function createProductCard(group) {
     const variant = group.variants[current];
 
     setProductImage(image, variant.images[0], "thumb");
-    price.textContent = formatPrice(variant.price);
+    renderPrice(price, variant);
+    renderSaleBadge(saleBadge, variant);
     stock.textContent = variant.in_stock ? "In Stock" : "Out of Stock";
     stock.className = `stock-badge ${variant.in_stock ? "in" : "out"}`;
     viewLink.href = `product.html?id=${variant.id}`;
@@ -77,7 +81,8 @@ function createProductCard(group) {
       price: variant.price,
       color: variant.color || "Default",
       quantity: 1,
-      image: variant.images[0]
+      image: variant.images[0],
+      oldPrice: getSaleInfo(variant)?.oldPrice || 0
     });
     showToast(`${group.name}${variant.color ? ` (${variant.color})` : ""} added to cart`);
 
@@ -93,21 +98,39 @@ function createProductCard(group) {
   return card;
 }
 
-function renderProducts(container, groups) {
+function renderProducts(container, groups, activeBike, clearBike) {
   container.innerHTML = "";
   if (!groups.length) {
-    container.innerHTML = `<div class="empty-state products__empty">No products match your search.</div>`;
+    const empty = document.createElement("div");
+    empty.className = "empty-state products__empty";
+    const message = document.createElement("p");
+    message.textContent = activeBike
+      ? `No matching products for ${activeBike}.`
+      : "No products match your filters.";
+    empty.appendChild(message);
+    if (activeBike) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "btn";
+      button.textContent = "Show all bikes";
+      button.addEventListener("click", clearBike);
+      empty.appendChild(button);
+    }
+    container.appendChild(empty);
     return;
   }
   groups.forEach(group => container.appendChild(createProductCard(group)));
 }
+
+const SALE_TAB = "On Sale";
+const BIKE_KEY = "motoz_my_bike";
 
 function buildCategoryTabs(container, categories, onSelect) {
   container.innerHTML = "";
   categories.forEach(category => {
     const button = document.createElement("button");
     button.type = "button";
-    button.className = "tab";
+    button.className = category === SALE_TAB ? "tab tab--sale" : "tab";
     button.textContent = category;
     button.dataset.category = category;
     button.addEventListener("click", () => onSelect(category));
@@ -121,6 +144,50 @@ function setActiveTab(container, category) {
   });
 }
 
+// Fills the "My bike" dropdown from the sheet's fits column (Universal is not
+// a bike to pick). Returns the remembered bike, or "" for all bikes.
+function setupBikeFilter(groups, onChange) {
+  const wrapper = document.getElementById("bikeFilter");
+  const select = document.getElementById("bikeSelect");
+  if (!wrapper || !select) return "";
+
+  const bikes = new Map();
+  groups.forEach(group => group.fits.forEach(fit => {
+    if (!isUniversalFit(fit) && !bikes.has(fit.toLowerCase())) bikes.set(fit.toLowerCase(), fit);
+  }));
+  if (!bikes.size) return "";
+
+  const sorted = Array.from(bikes.values()).sort((a, b) => a.localeCompare(b));
+  select.innerHTML = `<option value="">All bikes</option>`;
+  sorted.forEach(bike => {
+    const option = document.createElement("option");
+    option.value = bike;
+    option.textContent = bike;
+    select.appendChild(option);
+  });
+
+  let saved = "";
+  try {
+    saved = localStorage.getItem(BIKE_KEY) || "";
+  } catch (err) {
+    saved = "";
+  }
+  if (!sorted.includes(saved)) saved = "";
+  select.value = saved;
+  wrapper.hidden = false;
+
+  select.addEventListener("change", () => {
+    try {
+      localStorage.setItem(BIKE_KEY, select.value);
+    } catch (err) {
+      // Not remembered - filter still applies for this visit.
+    }
+    onChange(select.value);
+  });
+
+  return saved;
+}
+
 async function renderCatalog() {
   const container = document.getElementById("productContainer");
   const searchInput = document.getElementById("searchInput");
@@ -131,28 +198,40 @@ async function renderCatalog() {
     await window.PRODUCTS_READY;
   }
 
+  const groups = window.PRODUCT_GROUPS;
   const categories = [
     "All",
-    ...Array.from(new Set(window.PRODUCT_GROUPS.map(normalizeCategory))).sort()
+    ...(groups.some(group => group.onSale) ? [SALE_TAB] : []),
+    ...Array.from(new Set(groups.map(normalizeCategory))).sort()
   ];
 
   let activeCategory = "All";
   let searchTerm = "";
+  let activeBike = setupBikeFilter(groups, bike => {
+    activeBike = bike;
+    applyFilters();
+  });
 
   const applyFilters = () => {
     const term = searchTerm.toLowerCase();
-    const filtered = window.PRODUCT_GROUPS.filter(group => {
+    const filtered = groups.filter(group => {
       const category = normalizeCategory(group);
-      const matchesCategory = activeCategory === "All" || category === activeCategory;
+      const matchesCategory =
+        activeCategory === "All" ||
+        (activeCategory === SALE_TAB ? group.onSale : category === activeCategory);
       const variantText = group.variants
         .map(variant => `${variant.name} ${variant.color} ${variant.description}`)
         .join(" ");
-      const haystack = `${group.name} ${group.category || ""} ${variantText}`.toLowerCase();
+      const haystack = `${group.name} ${group.category || ""} ${group.fits.join(" ")} ${variantText}`.toLowerCase();
       const matchesSearch = !term || haystack.includes(term);
-      return matchesCategory && matchesSearch;
+      return matchesCategory && matchesSearch && groupFitsBike(group, activeBike);
     });
 
-    renderProducts(container, filtered);
+    renderProducts(container, filtered, activeBike, () => {
+      const select = document.getElementById("bikeSelect");
+      select.value = "";
+      select.dispatchEvent(new Event("change"));
+    });
     const count = document.getElementById("productCount");
     if (count) count.textContent = `${filtered.length} item${filtered.length === 1 ? "" : "s"}`;
     if (tabsContainer) {

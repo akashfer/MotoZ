@@ -43,6 +43,7 @@
             <img id="mainImage" class="main-image" src="" alt="Product image" width="1200" height="1200">
             <button type="button" class="variant-nav prev" id="prevVariant" aria-label="Previous color">&#8249;</button>
             <button type="button" class="variant-nav next" id="nextVariant" aria-label="Next color">&#8250;</button>
+            <span class="sale-badge sale-badge--large" id="saleBadge" hidden></span>
           </div>
           <div id="thumbContainer" class="thumbs"></div>
         </section>
@@ -52,6 +53,11 @@
           <h1 id="productName"></h1>
           <div class="price price--large" id="productPrice"></div>
           <span class="stock-badge" id="productStock"></span>
+
+          <div class="fits-row" id="fitsRow" hidden>
+            <span class="fits-row__label">Fits these bikes</span>
+            <div class="fits-chips" id="fitsChips"></div>
+          </div>
 
           <div class="form-row" id="colorRow">
             <label>Color: <strong id="colorName"></strong></label>

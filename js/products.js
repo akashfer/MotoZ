@@ -68,18 +68,54 @@ document.addEventListener("error", event => {
   else img.classList.remove("is-loading");
 }, true);
 
+// Handles quoted cells, so commas and quotes inside a cell stay in that cell.
 function parseCSV(csv) {
-  const lines = csv.trim().split(/\r?\n/);
-  const headers = lines[0].split(",").map((h) => h.trim());
+  const rows = [];
+  let row = [];
+  let cell = "";
+  let quoted = false;
 
-  return lines.slice(1).map((row) => {
-    const cols = row.split(",");
-    const obj = {};
-    headers.forEach((h, i) => {
-      obj[h] = (cols[i] || "").trim();
+  for (let i = 0; i < csv.length; i++) {
+    const ch = csv[i];
+    if (quoted) {
+      if (ch === "\"" && csv[i + 1] === "\"") {
+        cell += "\"";
+        i++;
+      } else if (ch === "\"") {
+        quoted = false;
+      } else {
+        cell += ch;
+      }
+    } else if (ch === "\"") {
+      quoted = true;
+    } else if (ch === ",") {
+      row.push(cell);
+      cell = "";
+    } else if (ch === "\n" || ch === "\r") {
+      if (ch === "\r" && csv[i + 1] === "\n") i++;
+      row.push(cell);
+      rows.push(row);
+      row = [];
+      cell = "";
+    } else {
+      cell += ch;
+    }
+  }
+  if (cell || row.length) {
+    row.push(cell);
+    rows.push(row);
+  }
+
+  const headers = (rows.shift() || []).map((h) => h.trim().toLowerCase());
+  return rows
+    .filter((cols) => cols.some((col) => col.trim()))
+    .map((cols) => {
+      const obj = {};
+      headers.forEach((h, i) => {
+        obj[h] = (cols[i] || "").trim();
+      });
+      return obj;
     });
-    return obj;
-  });
 }
 
 function normalizeProduct(row) {
@@ -110,6 +146,30 @@ function normalizeProduct(row) {
     images: images.length ? images : ["logo.png"],
     group: (row.group || "").trim(),
     color: (row.color || "").trim(),
+    oldPrice: parsePrice(row.old_price),
+    fits: (row.fits || "")
+      .split(/[|;,]/)
+      .map((item) => item.trim())
+      .filter(Boolean),
+  };
+}
+
+function isUniversalFit(bike) {
+  return /^(universal|all bikes?)$/i.test(bike);
+}
+
+// A bike filter of "" means no filter. Universal parts fit every bike.
+function groupFitsBike(group, bike) {
+  if (!bike) return true;
+  const wanted = bike.toLowerCase();
+  return group.fits.some((fit) => isUniversalFit(fit) || fit.toLowerCase() === wanted);
+}
+
+function getSaleInfo(variant) {
+  if (!variant.oldPrice || variant.oldPrice <= variant.price) return null;
+  return {
+    oldPrice: variant.oldPrice,
+    percent: Math.round(((variant.oldPrice - variant.price) / variant.oldPrice) * 100),
   };
 }
 
@@ -132,6 +192,18 @@ function buildProductGroups(products) {
       groups.push(group);
     }
     group.variants.push(product);
+  });
+
+  // Variants usually share fitment; merge them so the group lists every bike.
+  groups.forEach((group) => {
+    const seen = new Map();
+    group.variants.forEach((variant) => {
+      variant.fits.forEach((fit) => {
+        if (!seen.has(fit.toLowerCase())) seen.set(fit.toLowerCase(), fit);
+      });
+    });
+    group.fits = Array.from(seen.values());
+    group.onSale = group.variants.some((variant) => getSaleInfo(variant));
   });
 
   return groups;

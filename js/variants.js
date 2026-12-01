@@ -89,3 +89,36 @@ function attachSwipe(element, onNext, onPrev) {
     }
   });
 }
+
+function formatLkr(value) {
+  return `${value.toLocaleString("en-LK")} LKR`;
+}
+
+// Current price, plus the crossed-out old price when the item is on sale.
+function renderPrice(element, variant) {
+  const sale = getSaleInfo(variant);
+  element.innerHTML = "";
+  const now = document.createElement("span");
+  now.className = "price-now";
+  now.textContent = formatLkr(variant.price);
+  element.appendChild(now);
+  if (sale) {
+    const old = document.createElement("s");
+    old.className = "price-old";
+    old.textContent = formatLkr(sale.oldPrice);
+    element.appendChild(old);
+  }
+}
+
+function renderSaleBadge(element, variant) {
+  const sale = getSaleInfo(variant);
+  element.hidden = !sale;
+  element.textContent = sale ? `-${sale.percent}%` : "";
+}
+
+function fitsSummary(fits, max = 2) {
+  if (!fits.length) return "";
+  if (fits.some(isUniversalFit)) return "Universal fit";
+  const shown = fits.slice(0, max).join(", ");
+  return fits.length > max ? `${shown} +${fits.length - max} more` : shown;
+}

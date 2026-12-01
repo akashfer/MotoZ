@@ -52,11 +52,12 @@ async function renderHero() {
           <span class="hero-slide__category">${group.category || ""}</span>
           <strong class="hero-slide__name">${group.name}</strong>
         </div>
-        <span class="hero-slide__price">${formatPrice(variant.price)}</span>
+        <span class="hero-slide__price"></span>
       </div>
       <div class="swatches hero-slide__swatches"></div>
     `;
     setProductImage(slide.querySelector("img"), variant.images[0], "full");
+    renderPrice(slide.querySelector(".hero-slide__price"), variant);
     // Decorative dots (not buttons) - the whole slide is already a link.
     const swatches = slide.querySelector(".swatches");
     if (group.variants.length > 1) {

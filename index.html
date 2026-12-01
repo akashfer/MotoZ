@@ -72,8 +72,14 @@
         <span class="section-heading__count" id="productCount"></span>
       </div>
       <div class="catalog-controls">
-        <div class="search-bar">
-          <input type="search" id="searchInput" placeholder="Search handguards, brake hoses, colors..." aria-label="Search products" />
+        <div class="catalog-filters">
+          <div class="search-bar">
+            <input type="search" id="searchInput" placeholder="Search parts, colors or your bike..." aria-label="Search products" />
+          </div>
+          <label class="bike-filter" id="bikeFilter" hidden>
+            <span>My bike</span>
+            <select id="bikeSelect" aria-label="Filter by bike"></select>
+          </label>
         </div>
         <div class="category-tabs" id="categoryTabs"></div>
       </div>

@@ -34,6 +34,17 @@ async function renderProduct() {
   document.getElementById("productName").textContent = group.name;
   document.getElementById("productCategory").textContent = group.category || "";
 
+  if (group.fits.length) {
+    const chips = document.getElementById("fitsChips");
+    group.fits.forEach(fit => {
+      const chip = document.createElement("span");
+      chip.className = isUniversalFit(fit) ? "fit-chip fit-chip--universal" : "fit-chip";
+      chip.textContent = isUniversalFit(fit) ? "Universal - fits most bikes" : fit;
+      chips.appendChild(chip);
+    });
+    document.getElementById("fitsRow").hidden = false;
+  }
+
   const breadcrumb = document.getElementById("breadcrumb");
   const crumb = document.createElement("span");
   crumb.textContent = group.name;
@@ -47,7 +58,8 @@ async function renderProduct() {
     current = (index + total) % total;
     const variant = group.variants[current];
 
-    document.getElementById("productPrice").textContent = formatPrice(variant.price);
+    renderPrice(document.getElementById("productPrice"), variant);
+    renderSaleBadge(document.getElementById("saleBadge"), variant);
     document.title = `${group.name}${variant.color ? ` - ${variant.color}` : ""} | MotoZ`;
     colorName.textContent = variant.color || "";
     renderSwatches(swatches, group, current, show);
@@ -88,7 +100,8 @@ async function renderProduct() {
       price: variant.price,
       color: variant.color || "Default",
       quantity,
-      image: variant.images[0]
+      image: variant.images[0],
+      oldPrice: getSaleInfo(variant)?.oldPrice || 0
     });
 
     showToast(`${quantity} × ${group.name}${variant.color ? ` (${variant.color})` : ""} added to cart`);
