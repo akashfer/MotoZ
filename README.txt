@@ -1,15 +1,37 @@
-﻿MotoZ Simple Ecommerce Site
------------------------------------
+﻿MotoZ - motoz.store
+===================
 
-This website loads product data from Google Sheets.
+Static shop site on Vercel. Pushing to the main branch on GitHub deploys it.
+Products come from a published Google Sheet (CSV). The link is set in TWO
+places - update both if the sheet tab ever changes:
+  - js/products.js  (SHEET_CSV_URL)
+  - api/_sheet.js   (SHEET_CSV_URL)
 
-Google Sheet Columns:
-id | title | category | price | image | description | in_stock'
+Sheet columns
+-------------
+id           Unique number per row (never reuse one)
+title        Row name, e.g. "Zeta Xc Blue cups"
+category     Category tab, e.g. "Handguard XC"
+price        Price in LKR, e.g. 2000
+image        Photo path, e.g. images\zeta xc blue.png
+             Several photos: separate with |
+description  Shown on the product page
+in_stock     yes / no
+group        Rows with the same group become one item with color choices
+             (leave empty for single items)
+color        Color of this row, e.g. Black, or "Black / Red bars" for two-tone
+fits         Bikes it fits, separated with |, e.g. Honda XR150 | Yamaha WR250
+             Use "Universal" for parts that fit any bike
+old_price    Price before a discount. If higher than price, shows a -% badge
 
-Users can confirm their order through this site and send this to sellers whatsapp
+Photos
+------
+Put new photos in images/. The site shows them right away. For faster
+loading, compressed copies live in images/opt (WebP) and images/og (link
+preview JPEGs) - ask to regenerate them after adding photos.
 
-To enable:
-1. Open script.js
-2. Replace YOUR_SHEET_ID with your real Google Sheet ID.
-3. Publish Google Sheet â†’ "Anyone with link can view"
-4. Upload this folder to Netlify or Vercel for free hosting.
+Other pieces
+------------
+api/share.js    /p/<id> share links with product photo previews
+api/sitemap.js  /sitemap.xml for Google, built from the sheet
+WhatsApp orders rotate between the two numbers in js/ui.js

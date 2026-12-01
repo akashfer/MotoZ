@@ -123,6 +123,18 @@ function renderProducts(container, groups, activeBike, clearBike) {
 }
 
 const SALE_TAB = "On Sale";
+
+// Sort by the price shown on the card (its default color). "featured" keeps
+// the sheet's order.
+function sortGroups(groups, mode) {
+  if (mode === "featured") return groups;
+  const priceOf = group => group.variants[defaultVariantIndex(group)].price;
+  const direction = mode === "price-desc" ? -1 : 1;
+  return groups
+    .map((group, index) => ({ group, index }))
+    .sort((a, b) => direction * (priceOf(a.group) - priceOf(b.group)) || a.index - b.index)
+    .map(item => item.group);
+}
 const BIKE_KEY = "motoz_my_bike";
 
 function buildCategoryTabs(container, categories, onSelect) {
@@ -207,6 +219,7 @@ async function renderCatalog() {
 
   let activeCategory = "All";
   let searchTerm = "";
+  let sortMode = "featured";
   let activeBike = setupBikeFilter(groups, bike => {
     activeBike = bike;
     applyFilters();
@@ -227,7 +240,7 @@ async function renderCatalog() {
       return matchesCategory && matchesSearch && groupFitsBike(group, activeBike);
     });
 
-    renderProducts(container, filtered, activeBike, () => {
+    renderProducts(container, sortGroups(filtered, sortMode), activeBike, () => {
       const select = document.getElementById("bikeSelect");
       select.value = "";
       select.dispatchEvent(new Event("change"));
@@ -245,6 +258,14 @@ async function renderCatalog() {
       applyFilters();
     });
     setActiveTab(tabsContainer, activeCategory);
+  }
+
+  const sortSelect = document.getElementById("sortSelect");
+  if (sortSelect) {
+    sortSelect.addEventListener("change", () => {
+      sortMode = sortSelect.value;
+      applyFilters();
+    });
   }
 
   if (searchInput) {

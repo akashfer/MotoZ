@@ -21,6 +21,35 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="css/style.css" />
+    <script src="js/analytics.js"></script>
+    <script defer src="/_vercel/insights/script.js"></script>
+    <link rel="canonical" href="https://motoz.store/" />
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Store",
+      "name": "MotoZ",
+      "description": "Dirt bike parts and accessories in Sri Lanka: handguards, brake hoses, fork protectors and more.",
+      "url": "https://motoz.store/",
+      "logo": "https://motoz.store/logo.png",
+      "image": "https://motoz.store/images/og-image.jpg",
+      "telephone": [
+        "+94764474693",
+        "+94751501176"
+      ],
+      "address": {
+        "@type": "PostalAddress",
+        "addressLocality": "Colombo",
+        "addressCountry": "LK"
+      },
+      "areaServed": "LK",
+      "currenciesAccepted": "LKR",
+      "sameAs": [
+        "https://www.facebook.com/share/17GXfVx95m/",
+        "https://www.tiktok.com/@motoz070"
+      ]
+    }
+    </script>
     <link rel="preload" as="image" href="logo.png" />
   </head>
   <body>
@@ -67,6 +96,13 @@
     </section>
 
     <main class="page" id="shop">
+      <section class="recent" id="recentSection" hidden>
+        <div class="section-heading">
+          <h2>Recently Viewed</h2>
+        </div>
+        <div class="recent-row" id="recentProducts"></div>
+      </section>
+
       <div class="section-heading">
         <h2>Shop All Products</h2>
         <span class="section-heading__count" id="productCount"></span>
@@ -79,6 +115,14 @@
           <label class="bike-filter" id="bikeFilter" hidden>
             <span>My bike</span>
             <select id="bikeSelect" aria-label="Filter by bike"></select>
+          </label>
+          <label class="bike-filter sort-filter">
+            <span>Sort</span>
+            <select id="sortSelect" aria-label="Sort products">
+              <option value="featured">Featured</option>
+              <option value="price-asc">Price: Low to High</option>
+              <option value="price-desc">Price: High to Low</option>
+            </select>
           </label>
         </div>
         <div class="category-tabs" id="categoryTabs"></div>
@@ -181,6 +225,7 @@
     <script src="js/variants.js"></script>
     <script src="js/hero.js"></script>
     <script src="js/catalog.js"></script>
+    <script src="js/recent.js"></script>
     <script src="js/lightbox.js"></script>
   </body>
 </html>

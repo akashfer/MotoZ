@@ -2,67 +2,7 @@
 // the site's JavaScript, so this returns the product's own title, price and
 // photo as preview tags, then sends real visitors on to product.html.
 
-// Keep in sync with SHEET_CSV_URL in js/products.js.
-const SHEET_CSV_URL =
-  "https://docs.google.com/spreadsheets/d/e/2PACX-1vSSz-oWF0jOFFWhMFm5TFmxGdXarww3evJeYjz6oz2ojDRxLCLggivu-bU4xYa5q4YBNEbef1S_png0/pub?gid=1474441439&single=true&output=csv";
-
-function parseCSV(csv) {
-  const rows = [];
-  let row = [];
-  let cell = "";
-  let quoted = false;
-
-  for (let i = 0; i < csv.length; i++) {
-    const ch = csv[i];
-    if (quoted) {
-      if (ch === "\"" && csv[i + 1] === "\"") {
-        cell += "\"";
-        i++;
-      } else if (ch === "\"") {
-        quoted = false;
-      } else {
-        cell += ch;
-      }
-    } else if (ch === "\"") {
-      quoted = true;
-    } else if (ch === ",") {
-      row.push(cell);
-      cell = "";
-    } else if (ch === "\n" || ch === "\r") {
-      if (ch === "\r" && csv[i + 1] === "\n") i++;
-      row.push(cell);
-      rows.push(row);
-      row = [];
-      cell = "";
-    } else {
-      cell += ch;
-    }
-  }
-  if (cell || row.length) {
-    row.push(cell);
-    rows.push(row);
-  }
-
-  const headers = (rows.shift() || []).map((h) => h.trim().toLowerCase());
-  return rows.map((cols) => {
-    const obj = {};
-    headers.forEach((h, i) => {
-      obj[h] = (cols[i] || "").trim();
-    });
-    return obj;
-  });
-}
-
-function escapeHtml(value) {
-  return String(value ?? "").replace(/[&<>"']/g, (ch) => ({
-    "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"
-  })[ch]);
-}
-
-function parsePrice(value) {
-  const digits = String(value || "").replace(/,/g, "").match(/[\d.]+/g);
-  return digits ? Number(digits.join("")) || 0 : 0;
-}
+const { escapeHtml, parsePrice, fetchRows, canonicalRowId } = require("./_sheet");
 
 function formatLkr(value) {
   return `${value.toLocaleString("en-LK")} LKR`;
@@ -106,6 +46,7 @@ function renderPage(preview, redirectTo) {
     image: escapeHtml(preview.image),
     url: escapeHtml(preview.url),
     redirect: escapeHtml(redirectTo),
+    canonical: escapeHtml(preview.canonical || preview.url),
   };
   return `<!doctype html>
 <html lang="en">
@@ -123,7 +64,8 @@ function renderPage(preview, redirectTo) {
 <meta property="og:url" content="${p.url}" />
 <meta name="twitter:card" content="summary" />
 <meta http-equiv="refresh" content="0; url=${p.redirect}" />
-<link rel="canonical" href="${p.url}" />
+<meta name="robots" content="noindex, follow" />
+<link rel="canonical" href="${p.canonical}" />
 </head>
 <body style="background:#0b0b0c;color:#f4f4f5;font-family:sans-serif">
 <p>Opening <a href="${p.redirect}" style="color:#ffc83d">${p.title}</a>...</p>
@@ -147,10 +89,11 @@ module.exports = async function handler(req, res) {
   };
 
   try {
-    const response = await fetch(SHEET_CSV_URL);
-    if (response.ok) {
-      const row = parseCSV(await response.text()).find((item) => item.id === id);
-      if (row) preview = buildPreview(row, origin, productUrl);
+    const rows = await fetchRows();
+    const row = rows.find((item) => item.id === id);
+    if (row) {
+      preview = buildPreview(row, origin, productUrl);
+      preview.canonical = `${origin}/product.html?id=${encodeURIComponent(canonicalRowId(rows, row))}`;
     }
   } catch (err) {
     // Sheet unreachable - fall back to the generic MotoZ preview.
