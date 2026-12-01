@@ -1875,3 +1875,133 @@ body.lightbox-open {
     flex: 1;
   }
 }
+
+/* ---------- Notify me ---------- */
+
+.btn.notify,
+.btn.secondary.notify {
+  background: rgba(37, 211, 102, 0.12);
+  border-color: rgba(37, 211, 102, 0.45);
+  color: #3ddc7a;
+}
+
+.btn.notify:hover:not(:disabled),
+.btn.secondary.notify:hover:not(:disabled) {
+  background: rgba(37, 211, 102, 0.22);
+  box-shadow: none;
+}
+
+/* ---------- Share ---------- */
+
+.product-title-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.share {
+  position: relative;
+  flex-shrink: 0;
+  margin-top: 8px;
+}
+
+.share-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--panel-2);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.share-btn:hover {
+  border-color: var(--muted);
+}
+
+.share-btn svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.share-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 20;
+  display: grid;
+  min-width: 170px;
+  padding: 6px;
+  border-radius: 12px;
+  border: 1px solid var(--border-strong);
+  background: #18181b;
+  box-shadow: var(--shadow);
+}
+
+.share-menu[hidden] {
+  display: none;
+}
+
+.share-menu a,
+.share-menu button {
+  padding: 10px 12px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.share-menu a:hover,
+.share-menu button:hover {
+  background: var(--panel-2);
+}
+
+/* ---------- Related products + checkout hint ---------- */
+
+.related {
+  margin-top: 48px;
+}
+
+.related[hidden] {
+  display: none;
+}
+
+.products--related {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.form-hint {
+  margin: 0 0 4px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+@media (max-width: 1024px) {
+  .products--related {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 700px) {
+  .related {
+    margin-top: 32px;
+  }
+
+  .share-btn {
+    padding: 7px 11px;
+  }
+}

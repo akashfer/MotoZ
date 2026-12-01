@@ -50,7 +50,20 @@
 
         <section class="product-info">
           <span class="product-category" id="productCategory"></span>
-          <h1 id="productName"></h1>
+          <div class="product-title-row">
+            <h1 id="productName"></h1>
+            <div class="share">
+              <button type="button" class="share-btn" id="shareButton" aria-haspopup="true" aria-expanded="false">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.6-4.4M8.2 13.2l7.6 4.4"/></svg>
+                Share
+              </button>
+              <div class="share-menu" id="shareMenu" hidden>
+                <a id="shareWhatsapp" target="_blank" rel="noopener">WhatsApp</a>
+                <a id="shareFacebook" target="_blank" rel="noopener">Facebook</a>
+                <button type="button" id="shareCopy">Copy link</button>
+              </div>
+            </div>
+          </div>
           <div class="price price--large" id="productPrice"></div>
           <span class="stock-badge" id="productStock"></span>
 
@@ -78,6 +91,13 @@
           </ul>
         </section>
       </div>
+
+      <section class="related" id="relatedSection" hidden>
+        <div class="section-heading">
+          <h2>You May Also Like</h2>
+        </div>
+        <div class="products products--related" id="relatedProducts"></div>
+      </section>
     </main>
 
     <footer class="footer">
@@ -125,6 +145,7 @@
     <script src="js/ui.js"></script>
     <script src="js/variants.js"></script>
     <script src="js/gallery.js"></script>
+    <script src="js/catalog.js"></script>
     <script src="js/product.js"></script>
     <script src="js/lightbox.js"></script>
   </body>

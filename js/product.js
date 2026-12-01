@@ -68,9 +68,7 @@ async function renderProduct() {
     stock.textContent = variant.in_stock ? "In Stock" : "Out of Stock";
     stock.className = `stock-badge ${variant.in_stock ? "in" : "out"}`;
 
-    addButton.disabled = !variant.in_stock;
-    if (variant.in_stock) addButton.innerHTML = addButtonHtml;
-    else addButton.textContent = "Out of Stock";
+    setCartButtonState(addButton, variant, addButtonHtml);
 
     setMainImage(variant.images[0]);
     renderGallery(variant.images);
@@ -87,6 +85,10 @@ async function renderProduct() {
 
   addButton.addEventListener("click", () => {
     const variant = group.variants[current];
+    if (!variant.in_stock) {
+      requestRestockNotice(group.name, variant);
+      return;
+    }
     const quantity = Number(document.getElementById("quantityInput").value);
 
     if (Number.isNaN(quantity) || quantity <= 0) {
@@ -104,10 +106,97 @@ async function renderProduct() {
       oldPrice: getSaleInfo(variant)?.oldPrice || 0
     });
 
-    showToast(`${quantity} × ${group.name}${variant.color ? ` (${variant.color})` : ""} added to cart`);
+    showToast(`${quantity} × ${variantTitle(group.name, variant)} added to cart`);
   });
 
+  setupShare(group, () => group.variants[current]);
+  renderRelated(group);
   show(current);
+}
+
+function setupShare(group, getVariant) {
+  const button = document.getElementById("shareButton");
+  const menu = document.getElementById("shareMenu");
+
+  const shareData = () => {
+    const variant = getVariant();
+    const url = productShareUrl(variant.id);
+    const text = `${variantTitle(group.name, variant)} - ${formatLkr(variant.price)} at MotoZ`;
+    return { url, text };
+  };
+
+  const closeMenu = () => {
+    menu.hidden = true;
+    button.setAttribute("aria-expanded", "false");
+  };
+
+  button.addEventListener("click", async () => {
+    const { url, text } = shareData();
+
+    // Phones: the native share sheet already lists WhatsApp, Facebook, etc.
+    if (navigator.share && matchMedia("(pointer: coarse)").matches) {
+      try {
+        await navigator.share({ title: group.name, text, url });
+      } catch (err) {
+        // Share sheet closed - nothing to do.
+      }
+      return;
+    }
+
+    document.getElementById("shareWhatsapp").href =
+      `https://wa.me/?text=${encodeURIComponent(`${text}\n${url}`)}`;
+    document.getElementById("shareFacebook").href =
+      `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`;
+    menu.hidden = !menu.hidden;
+    button.setAttribute("aria-expanded", String(!menu.hidden));
+  });
+
+  document.getElementById("shareCopy").addEventListener("click", async () => {
+    const { url } = shareData();
+    try {
+      await navigator.clipboard.writeText(url);
+      showToast("Link copied");
+    } catch (err) {
+      showToast("Couldn't copy - long-press the address bar instead", "error");
+    }
+    closeMenu();
+  });
+
+  menu.querySelectorAll("a").forEach(link => link.addEventListener("click", closeMenu));
+  document.addEventListener("click", event => {
+    if (!event.target.closest(".share")) closeMenu();
+  });
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape") closeMenu();
+  });
+}
+
+const RELATED_COUNT = 4;
+
+// Same category first, then parts for the same bikes, then anything else;
+// in-stock items before sold-out ones within each tier.
+function renderRelated(group) {
+  const section = document.getElementById("relatedSection");
+  const container = document.getElementById("relatedProducts");
+  if (!section || !container) return;
+
+  const sharesBike = other =>
+    other.fits.some(fit => !isUniversalFit(fit) && group.fits.some(own => own.toLowerCase() === fit.toLowerCase()));
+  const score = other =>
+    (other.category === group.category ? 4 : 0) +
+    (sharesBike(other) ? 2 : 0) +
+    (other.variants.some(variant => variant.in_stock) ? 1 : 0);
+
+  const related = window.PRODUCT_GROUPS
+    .filter(other => other !== group)
+    .map((other, index) => ({ other, index, score: score(other) }))
+    .sort((a, b) => b.score - a.score || a.index - b.index)
+    .slice(0, RELATED_COUNT)
+    .map(item => item.other);
+
+  if (!related.length) return;
+  related.forEach(other => container.appendChild(createProductCard(other)));
+  section.hidden = false;
 }
 
 document.addEventListener("DOMContentLoaded", renderProduct);

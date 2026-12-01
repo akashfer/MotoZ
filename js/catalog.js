@@ -59,7 +59,7 @@ function createProductCard(group) {
     stock.textContent = variant.in_stock ? "In Stock" : "Out of Stock";
     stock.className = `stock-badge ${variant.in_stock ? "in" : "out"}`;
     viewLink.href = `product.html?id=${variant.id}`;
-    addButton.disabled = !variant.in_stock;
+    setCartButtonState(addButton, variant, addButtonHtml);
     if (label) label.textContent = variantLabel(variant);
     if (count) count.textContent = `${current + 1} / ${total}`;
     renderSwatches(swatches, group, current, show);
@@ -73,7 +73,10 @@ function createProductCard(group) {
 
   addButton.addEventListener("click", () => {
     const variant = group.variants[current];
-    if (!variant.in_stock) return;
+    if (!variant.in_stock) {
+      requestRestockNotice(group.name, variant);
+      return;
+    }
 
     addToCart({
       productId: variant.id,
@@ -84,14 +87,11 @@ function createProductCard(group) {
       image: variant.images[0],
       oldPrice: getSaleInfo(variant)?.oldPrice || 0
     });
-    showToast(`${group.name}${variant.color ? ` (${variant.color})` : ""} added to cart`);
+    showToast(`${variantTitle(group.name, variant)} added to cart`);
 
     addButton.textContent = "Added ✓";
     addButton.disabled = true;
-    setTimeout(() => {
-      addButton.innerHTML = addButtonHtml;
-      addButton.disabled = !group.variants[current].in_stock;
-    }, 1200);
+    setTimeout(() => setCartButtonState(addButton, group.variants[current], addButtonHtml), 1200);
   });
 
   show(current);

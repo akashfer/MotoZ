@@ -122,3 +122,32 @@ function fitsSummary(fits, max = 2) {
   const shown = fits.slice(0, max).join(", ");
   return fits.length > max ? `${shown} +${fits.length - max} more` : shown;
 }
+
+// Short /p/<id> links go through api/share.js so WhatsApp and Facebook show
+// the product's own photo and price. Elsewhere (e.g. localhost) link directly.
+function productShareUrl(productId) {
+  const id = encodeURIComponent(productId);
+  return /(^|\.)motoz\.store$|\.vercel\.app$/.test(location.hostname)
+    ? `${location.origin}/p/${id}`
+    : `${location.origin}/product.html?id=${id}`;
+}
+
+function variantTitle(groupName, variant) {
+  return `${groupName}${variant.color ? ` (${variant.color})` : ""}`;
+}
+
+function requestRestockNotice(groupName, variant) {
+  const message =
+    `Hi MotoZ! Please let me know when this is back in stock:\n` +
+    `${variantTitle(groupName, variant)}\n${productShareUrl(variant.id)}`;
+  window.open(`https://wa.me/${getNextWhatsappPhone()}?text=${encodeURIComponent(message)}`, "_blank");
+}
+
+const NOTIFY_BUTTON_HTML = `<span class="cart-icon">🔔</span> Notify Me`;
+
+// Add to Cart for in-stock colors, Notify Me (WhatsApp) for sold-out ones.
+function setCartButtonState(button, variant, addHtml) {
+  button.disabled = false;
+  button.classList.toggle("notify", !variant.in_stock);
+  button.innerHTML = variant.in_stock ? addHtml : NOTIFY_BUTTON_HTML;
+}
