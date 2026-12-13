@@ -1,15 +1,37 @@
-/* Christmas snowfall overlay.
+/* Christmas decorations: a Santa hat on the logo and snowfall.
    - Runs only in the festive season (Dec 1 - Jan 6), so it switches itself off.
-   - Skipped for visitors who ask for reduced motion.
-   - Clicks pass straight through; pauses while the tab is hidden. */
+   - The hat always shows in season; the snow is skipped for visitors
+     who ask for reduced motion.
+   - Snow ignores clicks and pauses while the tab is hidden. */
 (function () {
   var now = new Date();
   var month = now.getMonth(); // 0 = Jan, 11 = Dec
   var inSeason = month === 11 || (month === 0 && now.getDate() <= 6);
   if (!inSeason) return;
-  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-  function start() {
+  var HAT_SVG =
+    '<svg class="santa-hat" viewBox="0 0 100 80" aria-hidden="true">' +
+    '<path d="M14 62 C20 34 38 10 62 8 C78 7 90 18 92 36 C88 30 82 27 76 30 C70 38 72 50 74 62 Z" fill="#d6001c"/>' +
+    '<path d="M62 8 C76 7 88 16 92 36 C88 30 82 27 76 30 C74 22 70 14 62 8 Z" fill="#a80016"/>' +
+    '<rect x="6" y="56" width="76" height="16" rx="8" fill="#fff"/>' +
+    '<circle cx="88" cy="40" r="9" fill="#fff"/>' +
+    "</svg>";
+
+  function addHat() {
+    var logos = document.querySelectorAll(".brand .logo");
+    for (var i = 0; i < logos.length; i++) {
+      var img = logos[i];
+      if (img.parentNode.classList.contains("logo-wrap")) continue;
+      var wrap = document.createElement("span");
+      wrap.className = "logo-wrap";
+      img.parentNode.insertBefore(wrap, img);
+      wrap.appendChild(img);
+      wrap.insertAdjacentHTML("beforeend", HAT_SVG);
+    }
+  }
+
+  function startSnow() {
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     var canvas = document.createElement("canvas");
     canvas.setAttribute("aria-hidden", "true");
     canvas.style.cssText =
@@ -90,6 +112,11 @@
 
     resize();
     requestAnimationFrame(frame);
+  }
+
+  function start() {
+    addHat();
+    startSnow();
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
