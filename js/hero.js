@@ -35,7 +35,11 @@ async function renderHero() {
 
   renderHeroStats(window.PRODUCT_GROUPS);
   const groups = pickHeroGroups(window.PRODUCT_GROUPS);
-  if (!groups.length) return;
+  if (!groups.length) {
+    const showcase = document.getElementById("heroShowcase");
+    if (showcase) showcase.hidden = true;
+    return;
+  }
 
   stage.innerHTML = "";
   dots.innerHTML = "";

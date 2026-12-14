@@ -12,6 +12,11 @@ async function renderProduct() {
     await window.PRODUCTS_READY;
   }
 
+  if (window.PRODUCTS_ERROR) {
+    renderProductsLoadError(document.getElementById("productView"));
+    return;
+  }
+
   const match = findGroupByProductId(getProductId());
 
   if (!match) {

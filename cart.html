@@ -51,26 +51,55 @@
         <aside class="checkout" id="checkoutSection">
           <div class="cart-summary" id="cartSummary"></div>
 
-          <div class="cart-summary">
+          <div class="cart-summary order-steps">
+            <h3>How Ordering Works</h3>
+            <ol>
+              <li>Fill in your details and tap <strong>Send Order via WhatsApp</strong>.</li>
+              <li>WhatsApp opens with your order written out. Press <strong>Send</strong>.</li>
+              <li>We usually reply within 1 hour to confirm stock and your total.</li>
+              <li>Delivered island-wide in 1&ndash;3 working days. Pay cash on delivery or by bank transfer.</li>
+            </ol>
+          </div>
+
+          <div class="cart-summary" id="orderForm">
             <h3>Delivery Details</h3>
             <p class="form-hint">Saved on this device so your next order is quicker.</p>
             <div class="form-row">
               <label for="customerName">Name</label>
-              <input type="text" id="customerName" placeholder="Your name" autocomplete="name">
+              <input type="text" id="customerName" placeholder="Your name" autocomplete="name" aria-describedby="customerNameError">
+              <p class="field-error" id="customerNameError" hidden></p>
             </div>
             <div class="form-row">
               <label for="customerPhone">Phone Number</label>
-              <input type="tel" id="customerPhone" placeholder="07X XXX XXXX" autocomplete="tel">
+              <input type="tel" id="customerPhone" placeholder="07X XXX XXXX" autocomplete="tel" inputmode="tel" aria-describedby="customerPhoneError">
+              <p class="field-error" id="customerPhoneError" hidden></p>
             </div>
             <div class="form-row">
               <label for="customerCity">Nearest City</label>
-              <input type="text" id="customerCity" placeholder="Colombo" autocomplete="address-level2">
+              <input type="text" id="customerCity" placeholder="Colombo" autocomplete="address-level2" aria-describedby="customerCityError">
+              <p class="field-error" id="customerCityError" hidden></p>
             </div>
             <div class="form-row">
               <label for="customerAddress">Address</label>
-              <textarea id="customerAddress" rows="3" placeholder="Full delivery address" autocomplete="street-address"></textarea>
+              <textarea id="customerAddress" rows="3" placeholder="Full delivery address" autocomplete="street-address" aria-describedby="customerAddressError"></textarea>
+              <p class="field-error" id="customerAddressError" hidden></p>
             </div>
+            <fieldset class="form-row payment-options">
+              <legend>Payment</legend>
+              <label class="payment-option"><input type="radio" name="payment" value="Cash on delivery" checked> <span><strong>Cash on delivery</strong> Pay the courier when it arrives</span></label>
+              <label class="payment-option"><input type="radio" name="payment" value="Bank transfer"> <span><strong>Bank transfer</strong> We send our bank details on WhatsApp</span></label>
+            </fieldset>
             <button class="btn whatsapp btn--large" id="sendWhatsapp">Send Order via WhatsApp</button>
+
+            <div class="order-sent" id="orderSent" hidden>
+              <p class="order-sent__title">Order <strong id="orderSentId"></strong> is ready in WhatsApp</p>
+              <p>Press <strong>Send</strong> in WhatsApp to confirm it. Your order isn't placed until you do.</p>
+              <div class="order-sent__actions">
+                <a class="btn whatsapp" id="orderSentReopen" target="_blank" rel="noopener">Open WhatsApp again</a>
+                <button type="button" class="btn btn--ghost" id="orderSentDone">I sent it &ndash; clear cart</button>
+              </div>
+            </div>
+
             <p class="checkout-note">Your order goes to one of our team numbers: <a href="tel:+94764474693">076 447 4693</a> or <a href="tel:+94751501176">075 150 1176</a>. You can call either number with questions.</p>
           </div>
         </aside>
@@ -111,7 +140,7 @@
       </div>
     </footer>
 
-    <div class="footer-bottom">&copy; 2025 MotoZ - All Rights Reserved.</div>
+    <div class="footer-bottom">&copy; <span data-year>2026</span> MotoZ - All Rights Reserved.</div>
 
 
     <script src="js/products.js"></script>

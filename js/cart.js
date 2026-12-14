@@ -13,6 +13,7 @@ function getCart() {
 function saveCart(cart) {
   localStorage.setItem(CART_KEY, JSON.stringify(cart));
   updateCartBadge();
+  document.dispatchEvent(new CustomEvent("cart:changed"));
 }
 
 function addToCart(item) {

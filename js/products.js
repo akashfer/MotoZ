@@ -219,17 +219,101 @@ function findGroupByProductId(productId) {
   return null;
 }
 
-async function loadProducts() {
+// The last good sheet download is kept on this device so pages open instantly.
+// A copy younger than CACHE_FRESH_MS is used straight away (Google's published
+// CSV only updates every few minutes anyway) and refreshed in the background.
+// An older copy is only used if the sheet cannot be reached.
+const PRODUCTS_CACHE_KEY = "motoz_products_cache";
+const CACHE_FRESH_MS = 5 * 60 * 1000;
+const FETCH_TIMEOUT_MS = 8000;
+
+window.PRODUCTS_ERROR = false;
+
+function readProductsCache() {
   try {
-    const res = await fetch(SHEET_CSV_URL + "&t=" + Date.now());
-    const data = await res.text();
-    const rows = parseCSV(data);
-    window.PRODUCTS = rows.map(normalizeProduct);
+    const cache = JSON.parse(localStorage.getItem(PRODUCTS_CACHE_KEY) || "null");
+    return cache && typeof cache.csv === "string" ? cache : null;
+  } catch (err) {
+    return null;
+  }
+}
+
+function writeProductsCache(csv) {
+  try {
+    localStorage.setItem(PRODUCTS_CACHE_KEY, JSON.stringify({ time: Date.now(), csv }));
+  } catch (err) {
+    // Storage full or blocked - pages just load from the sheet each time.
+  }
+}
+
+function productsFromCsv(csv) {
+  return parseCSV(csv).map(normalizeProduct);
+}
+
+// Resolves with the sheet's CSV text, or throws if it can't be reached or
+// doesn't look like the product sheet (e.g. a Google error page).
+async function fetchSheetCsv() {
+  const controller = typeof AbortController === "function" ? new AbortController() : null;
+  const timer = controller ? setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS) : null;
+  try {
+    const res = await fetch(SHEET_CSV_URL + "&t=" + Date.now(), controller ? { signal: controller.signal } : {});
+    if (!res.ok) throw new Error(`Sheet returned ${res.status}`);
+    const csv = await res.text();
+    if (!productsFromCsv(csv).length) throw new Error("Sheet has no products");
+    return csv;
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
+function setProducts(csv) {
+  window.PRODUCTS = productsFromCsv(csv);
+  window.PRODUCT_GROUPS = buildProductGroups(window.PRODUCTS);
+}
+
+async function loadProducts() {
+  const cache = readProductsCache();
+
+  if (cache && Date.now() - cache.time < CACHE_FRESH_MS) {
+    setProducts(cache.csv);
+    fetchSheetCsv().then(writeProductsCache).catch(() => {});
+    return;
+  }
+
+  try {
+    let csv;
+    try {
+      csv = await fetchSheetCsv();
+    } catch (err) {
+      csv = await fetchSheetCsv(); // one retry for flaky mobile connections
+    }
+    writeProductsCache(csv);
+    setProducts(csv);
   } catch (err) {
     console.error("CSV load error:", err);
-    window.PRODUCTS = [];
+    if (cache) {
+      setProducts(cache.csv);
+    } else {
+      window.PRODUCTS = [];
+      window.PRODUCT_GROUPS = [];
+      window.PRODUCTS_ERROR = true;
+    }
   }
-  window.PRODUCT_GROUPS = buildProductGroups(window.PRODUCTS);
+}
+
+// Shown in place of products when the sheet couldn't be loaded, so visitors
+// don't think the shop is empty.
+function renderProductsLoadError(container) {
+  container.innerHTML = `
+    <div class="empty-state products__empty">
+      <p>We couldn't load our products. Please check your connection and try again.</p>
+      <div class="empty-state__actions">
+        <button type="button" class="btn" data-retry>Try again</button>
+        <a class="btn btn--ghost" href="https://wa.me/94764474693" target="_blank" rel="noopener" data-whatsapp>Ask on WhatsApp</a>
+      </div>
+    </div>
+  `;
+  container.querySelector("[data-retry]").addEventListener("click", () => location.reload());
 }
 
 window.PRODUCTS_READY = loadProducts();

@@ -1,3 +1,7 @@
+// Flat island-wide delivery charge in LKR. Also written in the page text of
+// index.html, product.html and cart.html - update those too if it changes.
+const DELIVERY_CHARGE = 450;
+
 function showToast(message, type = "success") {
   let stack = document.getElementById("toastStack");
   if (!stack) {
@@ -66,3 +70,10 @@ document.addEventListener("click", event => {
   const link = event.target.closest("a[data-whatsapp]");
   if (link) link.href = `https://wa.me/${getNextWhatsappPhone()}`;
 }, true);
+
+// Footer copyright year stays current without editing the pages.
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("[data-year]").forEach(el => {
+    el.textContent = String(new Date().getFullYear());
+  });
+});

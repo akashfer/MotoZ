@@ -210,6 +210,11 @@ async function renderCatalog() {
     await window.PRODUCTS_READY;
   }
 
+  if (window.PRODUCTS_ERROR) {
+    renderProductsLoadError(container);
+    return;
+  }
+
   const groups = window.PRODUCT_GROUPS;
   const categories = [
     "All",

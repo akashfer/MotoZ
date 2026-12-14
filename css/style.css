@@ -2119,3 +2119,125 @@ body.lightbox-open {
     grid-auto-columns: 132px;
   }
 }
+
+/* ---------- Load error ---------- */
+.empty-state__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+/* ---------- Checkout form ---------- */
+input.is-invalid,
+textarea.is-invalid {
+  border-color: var(--out-stock);
+  box-shadow: 0 0 0 3px rgba(230, 57, 70, 0.18);
+}
+
+.field-error {
+  margin: 6px 0 0;
+  color: #ff6b76;
+  font-size: 13px;
+}
+
+.field-error[hidden] {
+  display: none;
+}
+
+.payment-options {
+  padding: 0;
+  border: 0;
+}
+
+.payment-options legend {
+  margin-bottom: 6px;
+  padding: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.payment-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0 0 8px;
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: #0e0e10;
+  cursor: pointer;
+}
+
+.payment-option:has(input:checked) {
+  border-color: var(--accent);
+}
+
+.payment-option input {
+  margin: 3px 0 0;
+  accent-color: var(--accent);
+}
+
+.payment-option span {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.payment-option strong {
+  display: block;
+  color: var(--text);
+  font-size: 14px;
+}
+
+/* ---------- How ordering works ---------- */
+.order-steps ol {
+  margin: 10px 0 0;
+  padding-left: 20px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.order-steps li + li {
+  margin-top: 6px;
+}
+
+.order-steps strong {
+  color: var(--text);
+}
+
+/* ---------- After sending to WhatsApp ---------- */
+.order-sent {
+  margin-top: 14px;
+  padding: 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(37, 211, 102, 0.45);
+  background: rgba(37, 211, 102, 0.08);
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.order-sent[hidden] {
+  display: none;
+}
+
+.order-sent p {
+  margin: 0 0 8px;
+}
+
+.order-sent__title {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.order-sent__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.order-sent__actions .btn {
+  flex: 1 1 160px;
+  width: auto;
+}

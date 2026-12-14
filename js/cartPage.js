@@ -75,7 +75,7 @@ function renderCartPage() {
   });
 
   const totals = cartTotals(cart);
-  const deliveryCharge = 450;
+  const deliveryCharge = DELIVERY_CHARGE;
   const savings = cart.reduce(
     (sum, item) => sum + (item.oldPrice > item.price ? (item.oldPrice - item.price) * item.quantity : 0),
     0

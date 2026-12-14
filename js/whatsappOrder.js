@@ -1,6 +1,4 @@
-const DELIVERY_CHARGE = 450;
-
-function buildWhatsappMessage(cart, customer, orderId) {
+﻿function buildWhatsappMessage(cart, customer, orderId) {
   const totals = cartTotals(cart);
   const grandTotal = totals.totalPrice + DELIVERY_CHARGE;
 
@@ -21,8 +19,61 @@ function buildWhatsappMessage(cart, customer, orderId) {
   message += `My Phone Number: ${customer.phone}\n`;
   message += `Nearest City: ${customer.city}\n`;
   message += `My Address: ${customer.address}\n`;
+  message += `Payment: ${customer.payment}\n`;
 
   return message;
+}
+
+// Accepts the ways people write Sri Lankan numbers: 0771234567, 077 123 4567,
+// +94 77 123 4567, 94771234567 or 771234567.
+function isValidSriLankanPhone(value) {
+  const digits = value.replace(/[\s\-().]/g, "");
+  return /^(?:\+?94|0)?[1-9]\d{8}$/.test(digits);
+}
+
+const FIELD_ERRORS = {
+  name: "Please enter your name.",
+  phone: "Please enter your phone number.",
+  city: "Please enter your nearest city.",
+  address: "Please enter your delivery address."
+};
+
+function setFieldError(key, message) {
+  const input = document.getElementById(CUSTOMER_FIELDS[key]);
+  const error = document.getElementById(`${CUSTOMER_FIELDS[key]}Error`);
+  if (!input) return;
+  input.classList.toggle("is-invalid", Boolean(message));
+  input.setAttribute("aria-invalid", message ? "true" : "false");
+  if (error) {
+    error.textContent = message || "";
+    error.hidden = !message;
+  }
+}
+
+// Returns true when every field is filled in correctly; otherwise marks the
+// wrong fields and moves the cursor to the first one.
+function validateCustomer(customer) {
+  let firstInvalid = null;
+  Object.keys(CUSTOMER_FIELDS).forEach(key => {
+    let message = "";
+    if (!customer[key]) message = FIELD_ERRORS[key];
+    else if (key === "phone" && !isValidSriLankanPhone(customer.phone)) {
+      message = "Please enter a valid phone number, e.g. 077 123 4567.";
+    }
+    setFieldError(key, message);
+    if (message && !firstInvalid) firstInvalid = key;
+  });
+
+  if (firstInvalid) {
+    document.getElementById(CUSTOMER_FIELDS[firstInvalid]).focus();
+    return false;
+  }
+  return true;
+}
+
+function selectedPayment() {
+  const checked = document.querySelector('input[name="payment"]:checked');
+  return checked ? checked.value : "Cash on delivery";
 }
 
 function sendOrderToWhatsapp() {
@@ -36,11 +87,12 @@ function sendOrderToWhatsapp() {
     name: (document.getElementById("customerName")?.value || "").trim(),
     phone: (document.getElementById("customerPhone")?.value || "").trim(),
     city: (document.getElementById("customerCity")?.value || "").trim(),
-    address: (document.getElementById("customerAddress")?.value || "").trim()
+    address: (document.getElementById("customerAddress")?.value || "").trim(),
+    payment: selectedPayment()
   };
 
-  if (!customer.name || !customer.phone || !customer.city || !customer.address) {
-    showToast("Please fill in name, phone number, nearest city and address.", "error");
+  if (!validateCustomer(customer)) {
+    showToast("Please check the highlighted details.", "error");
     return;
   }
 
@@ -49,7 +101,23 @@ function sendOrderToWhatsapp() {
   const phone = getNextWhatsappPhone();
   const url = `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
   window.open(url, "_blank");
-  showToast(`Order #${orderId} ready in WhatsApp - press send there to confirm`);
+  showOrderSent(orderId, url);
+}
+
+// Stays on the cart page after WhatsApp opens, because the order only counts
+// once the customer presses Send there.
+function showOrderSent(orderId, url) {
+  const panel = document.getElementById("orderSent");
+  if (!panel) return;
+  document.getElementById("orderSentId").textContent = `#${orderId}`;
+  document.getElementById("orderSentReopen").href = url;
+  panel.hidden = false;
+  panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+function hideOrderSent() {
+  const panel = document.getElementById("orderSent");
+  if (panel) panel.hidden = true;
 }
 
 // No backend to hand out sequential numbers, so use date + random code,
@@ -109,6 +177,20 @@ function setupWhatsappButton() {
   if (!button) return;
   button.addEventListener("click", sendOrderToWhatsapp);
   restoreCustomerDetails();
+
+  // Clear a field's error as soon as the customer starts fixing it.
+  Object.keys(CUSTOMER_FIELDS).forEach(key => {
+    document.getElementById(CUSTOMER_FIELDS[key])?.addEventListener("input", () => setFieldError(key, ""));
+  });
+
+  // The prepared message no longer matches once the cart changes.
+  document.addEventListener("cart:changed", hideOrderSent);
+
+  document.getElementById("orderSentDone")?.addEventListener("click", () => {
+    saveCart([]);
+    renderCartPage();
+    showToast("Thanks for your order! We'll reply on WhatsApp soon.");
+  });
 }
 
 document.addEventListener("DOMContentLoaded", setupWhatsappButton);
