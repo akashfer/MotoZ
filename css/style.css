@@ -1755,6 +1755,7 @@ body.lightbox-open {
   color: #fff;
   font-size: 12px;
   font-weight: 700;
+  white-space: nowrap;
   box-shadow: 0 4px 12px rgba(230, 0, 35, 0.4);
 }
 

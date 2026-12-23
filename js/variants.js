@@ -113,7 +113,7 @@ function renderPrice(element, variant) {
 function renderSaleBadge(element, variant) {
   const sale = getSaleInfo(variant);
   element.hidden = !sale;
-  element.textContent = sale ? `-${sale.percent}%` : "";
+  element.textContent = sale ? `Save ${formatLkr(sale.oldPrice - variant.price)}` : "";
 }
 
 function fitsSummary(fits, max = 2) {
