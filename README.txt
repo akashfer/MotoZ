@@ -13,7 +13,7 @@ id           Unique number per row (never reuse one)
 title        Row name, e.g. "Zeta Xc Blue cups"
 category     Category tab, e.g. "Handguard XC"
 price        Price in LKR, e.g. 2000
-image        Photo path, e.g. images\zeta xc blue.png
+image        Photo path, e.g. images\cups\zeta xc blue.png
              Several photos: separate with |
 description  Shown on the product page
 in_stock     yes / no
@@ -22,11 +22,21 @@ group        Rows with the same group become one item with color choices
 color        Color of this row, e.g. Black, or "Black / Red bars" for two-tone
 fits         Bikes it fits, separated with |, e.g. Honda XR150 | Yamaha WR250
              Use "Universal" for parts that fit any bike
-old_price    Price before a discount. If higher than price, shows a -% badge
+old_price    Price before a discount. If higher than price, shows a "Save X LKR" badge
 
 Photos
 ------
-Put new photos in images/. The site shows them right away. For faster
+Product photos are sorted into category folders inside images/:
+  cups/             Zeta XC and XC PRO cups
+  full-sets/        Full handguard sets
+  bars-and-lights/  Handguard bars and lights pair
+  brake-hoses/      Brake hoses
+  mirrors/          Side mirrors
+  accessories/      Everything else (tail light, chain, fork parts, ...)
+  unsorted/         Photos not used on the site yet
+  logo/             Logo files (with / without phone) and merchandise mockups
+Put a new photo in the matching folder and write that folder in the sheet's
+image column, e.g. images\brake-hoses\break hose 50 cm red.jpg. For faster
 loading, compressed copies live in images/opt (WebP) and images/og (link
 preview JPEGs) - ask to regenerate them after adding photos.
 

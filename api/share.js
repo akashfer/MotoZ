@@ -8,10 +8,10 @@ function formatLkr(value) {
   return `${value.toLocaleString("en-LK")} LKR`;
 }
 
-// "images\foo bar.png | images\x.jpg" -> "/images/og/foo%20bar.png.jpg"
+// "images\cups\foo bar.png | images\x.jpg" -> "/images/og/foo%20bar.png.jpg"
 function previewImagePath(imageField) {
   const first = (imageField || "").split("|")[0].trim().replace(/\\/g, "/");
-  const match = first.match(/^images\/([^/]+\.(?:jpe?g|png))$/i);
+  const match = first.match(/^images\/(?:[^/]+\/)?([^/]+\.(?:jpe?g|png))$/i);
   if (!match) return "/images/og-image.jpg";
   return `/images/og/${encodeURIComponent(match[1])}.jpg`;
 }

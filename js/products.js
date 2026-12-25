@@ -11,13 +11,13 @@ function getOriginalUrl(src) {
   return src.trim().replace(/\\/g, "/").replace(/^\.\//, "");
 }
 
-// Local photos have compressed WebP copies in images/opt (full) and
-// images/opt/thumb (cards), named "<original file name>.webp". Photos added
+// Local photos (images/<category>/<file>) have compressed WebP copies in
+// images/opt (full) and images/opt/thumb (cards), named "<file>.webp". Photos added
 // later without a copy fall back to the original via data-fallback (see the
 // error listener below).
 function getOptimizedUrl(src, size) {
   const original = getOriginalUrl(src);
-  const match = original && original.match(/^images\/([^/]+\.(?:jpe?g|png))$/i);
+  const match = original && original.match(/^images\/(?:[^/]+\/)?([^/]+\.(?:jpe?g|png))$/i);
   if (!match) return original;
   return size === "thumb"
     ? `images/opt/thumb/${match[1]}.webp`
