@@ -1,6 +1,6 @@
 #!/bin/sh
-# Build step for the Cloudflare Worker (motoz.zentalogic.com). Copies the public
-# site into dist/ so api/, worker/ and repo files aren't served as pages.
+# Build step for Cloudflare Pages (motoz.zentalogic.com). Copies the public
+# site into dist/ so api/, functions/ and repo files aren't served as pages.
 # Vercel (motoz.store) does not use this script.
 set -e
 cd "$(dirname "$0")/.."
