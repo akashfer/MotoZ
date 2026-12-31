@@ -2,6 +2,9 @@
 ===================
 
 Static shop site on Vercel. Pushing to the main branch on GitHub deploys it.
+The same push also deploys a second copy to Cloudflare Pages at
+motoz.zentalogic.com (build command: sh scripts/build-cloudflare.sh,
+output folder: dist). The functions/ folder runs the api/ handlers there.
 Products come from a published Google Sheet (CSV). The link is set in TWO
 places - update both if the sheet tab ever changes:
   - js/products.js  (SHEET_CSV_URL)

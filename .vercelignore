@@ -1,0 +1,4 @@
+# Cloudflare Pages-only files (motoz.zentalogic.com); Vercel doesn't need them.
+functions
+scripts
+dist
