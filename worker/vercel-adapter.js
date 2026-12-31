@@ -1,5 +1,5 @@
-// Cloudflare Pages copy of the site (motoz.zentalogic.com) runs the same
-// api/ handlers that Vercel runs for motoz.store. This turns a Vercel-style
+// The Cloudflare copy of the site (motoz.zentalogic.com) runs the same api/
+// handlers that Vercel runs for motoz.store. This turns a Vercel-style
 // handler(req, res) call into a Cloudflare Response.
 
 export async function runVercelHandler(handler, request, query) {

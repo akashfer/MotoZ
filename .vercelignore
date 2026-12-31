@@ -1,4 +1,5 @@
-# Cloudflare Pages-only files (motoz.zentalogic.com); Vercel doesn't need them.
-functions
+# Cloudflare Worker-only files (motoz.zentalogic.com); Vercel doesn't need them.
+worker
 scripts
 dist
+wrangler.jsonc
